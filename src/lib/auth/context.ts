@@ -8,8 +8,8 @@ export interface AuthContextValue {
   user: StaffResponse | null
   login: (credentials: LoginRequest) => Promise<void>
   logout: () => Promise<void>
-  clearSession: () => void
-  getAccessToken: () => Promise<string | null>
+  signOutLocally: () => void
+  can: (code: string) => boolean
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

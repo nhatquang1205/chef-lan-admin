@@ -4,7 +4,9 @@ const MESSAGES: Record<string, string> = {
   'identity.invalid_credentials': 'Email hoặc mật khẩu không đúng.',
   'identity.account_locked': 'Tài khoản đang bị khóa tạm thời do nhập sai nhiều lần. Vui lòng thử lại sau.',
   'identity.account_inactive': 'Tài khoản đã bị vô hiệu hóa.',
-  'identity.invalid_refresh_token': 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+  'bff.not_signed_in': 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+  'bff.session_expired': 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+  'bff.upstream_unavailable': 'Máy chủ đang tạm thời không phản hồi. Vui lòng thử lại.',
   'identity.current_password_incorrect': 'Mật khẩu hiện tại không đúng.',
   'category.not_found': 'Không tìm thấy danh mục.',
   'category.in_use': 'Danh mục đang được dùng bởi khóa học. Hãy ẩn danh mục thay vì xóa.',
@@ -61,6 +63,7 @@ export function messageFor(error: unknown): string {
   if (error.status === 0) return 'Không kết nối được máy chủ.'
   if (error.status === 429) return 'Thử quá nhiều lần, vui lòng đợi một phút.'
   if (error.code && MESSAGES[error.code]) return MESSAGES[error.code]
+  if (error.status === 403) return 'Bạn không có quyền thực hiện thao tác này.'
   if (error.status === 409) return 'Dữ liệu vừa được người khác thay đổi. Vui lòng tải lại trang.'
   return error.problem.detail ?? error.problem.title ?? FALLBACK
 }

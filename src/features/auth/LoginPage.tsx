@@ -19,7 +19,9 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>
 
 function safeNext(next: string | null): string {
-  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/'
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return '/'
+  // Signing out from the forced password change must not bring the next sign-in back to it.
+  return next === '/change-password' ? '/' : next
 }
 
 export default function LoginPage() {

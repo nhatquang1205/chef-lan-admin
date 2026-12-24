@@ -1,7 +1,9 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
 import AppLayout from '@/components/AppLayout'
 import RequireAuth from '@/components/RequireAuth'
+import RequirePermission from '@/components/RequirePermission'
 import ChangePasswordPage from '@/features/auth/ChangePasswordPage'
+import HomePage from '@/features/auth/HomePage'
 import LoginPage from '@/features/auth/LoginPage'
 import CategoriesPage from '@/features/categories/CategoriesPage'
 import CoursesPage from '@/features/courses/CoursesPage'
@@ -22,19 +24,25 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
-          <Route path="/" element={<Navigate to="/courses" replace />} />
-          <Route path="/courses" element={<CoursesPage />} />
-          <Route path="/courses/new" element={<CourseCreatePage />} />
-          <Route path="/courses/:id" element={<CoursePage />} />
-          <Route path="/courses/:courseId/lessons/new" element={<LessonCreatePage />} />
-          <Route path="/courses/:courseId/lessons/:lessonId" element={<LessonPage />} />
-          <Route path="/categories" element={<CategoriesPage />} />
-          <Route path="/customers" element={<CustomersPage />} />
-          <Route path="/customers/new" element={<CustomerCreatePage />} />
-          <Route path="/customers/import" element={<CustomerImportPage />} />
-          <Route path="/customers/:id" element={<CustomerPage />} />
-          <Route path="/orders" element={<OrdersPage />} />
-          <Route path="/orders/new" element={<CreateOrderPage />} />
+          <Route path="/" element={<HomePage />} />
+          <Route element={<RequirePermission code="courses.manage" />}>
+            <Route path="/courses" element={<CoursesPage />} />
+            <Route path="/courses/new" element={<CourseCreatePage />} />
+            <Route path="/courses/:id" element={<CoursePage />} />
+            <Route path="/courses/:courseId/lessons/new" element={<LessonCreatePage />} />
+            <Route path="/courses/:courseId/lessons/:lessonId" element={<LessonPage />} />
+            <Route path="/categories" element={<CategoriesPage />} />
+          </Route>
+          <Route element={<RequirePermission code="customers.manage" />}>
+            <Route path="/customers" element={<CustomersPage />} />
+            <Route path="/customers/new" element={<CustomerCreatePage />} />
+            <Route path="/customers/import" element={<CustomerImportPage />} />
+            <Route path="/customers/:id" element={<CustomerPage />} />
+          </Route>
+          <Route element={<RequirePermission code="orders.manage" />}>
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/orders/new" element={<CreateOrderPage />} />
+          </Route>
           <Route path="/change-password" element={<ChangePasswordPage />} />
         </Route>
       </Route>

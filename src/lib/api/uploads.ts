@@ -1,6 +1,6 @@
-import { API_BASE, ApiError } from './client'
+import { ApiError } from './client'
 import type { ProblemDetails } from './types'
-import { getAccessToken } from '@/lib/auth/token'
+import { signOutLocally } from '@/lib/auth/signOut'
 
 export interface UploadedVideo {
   videoId: string
@@ -38,50 +38,44 @@ function parseProblem(xhr: XMLHttpRequest): ProblemDetails {
 
 function xhrUpload<T>(path: string, form: FormData, options: UploadOptions): Promise<T> {
   const { onProgress, signal } = options
-  return (async () => {
-    if (signal?.aborted) throw new UploadAbortedError()
-
-    const token = await getAccessToken()
-    if (!token) {
-      throw new ApiError(401, { title: 'Unauthorized', status: 401, code: 'identity.invalid_refresh_token' })
+  return new Promise<T>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new UploadAbortedError())
+      return
     }
-    if (signal?.aborted) throw new UploadAbortedError()
+    const xhr = new XMLHttpRequest()
+    const onAbort = () => xhr.abort()
+    const finish = () => signal?.removeEventListener('abort', onAbort)
 
-    return new Promise<T>((resolve, reject) => {
-      const xhr = new XMLHttpRequest()
-      const onAbort = () => xhr.abort()
-      const finish = () => signal?.removeEventListener('abort', onAbort)
-
-      xhr.open('POST', `${API_BASE}${path}`)
-      xhr.setRequestHeader('Authorization', `Bearer ${token}`)
-      xhr.upload.onprogress = (event) => {
-        if (event.lengthComputable) onProgress?.(Math.min(100, Math.round((event.loaded / event.total) * 100)))
-      }
-      xhr.onload = () => {
-        finish()
-        if (xhr.status >= 200 && xhr.status < 300) {
-          try {
-            resolve(JSON.parse(xhr.responseText) as T)
-          } catch {
-            reject(new ApiError(xhr.status, { title: 'Invalid response', status: xhr.status }))
-          }
-        } else {
-          reject(new ApiError(xhr.status, parseProblem(xhr)))
+    xhr.open('POST', path)
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(Math.min(100, Math.round((event.loaded / event.total) * 100)))
+    }
+    xhr.onload = () => {
+      finish()
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          resolve(JSON.parse(xhr.responseText) as T)
+        } catch {
+          reject(new ApiError(xhr.status, { title: 'Invalid response', status: xhr.status }))
         }
+      } else {
+        if (xhr.status === 401) signOutLocally()
+        reject(new ApiError(xhr.status, parseProblem(xhr)))
       }
-      xhr.onerror = () => {
-        finish()
-        reject(new ApiError(0, { title: 'Network error', status: 0, code: 'network' }))
-      }
-      xhr.onabort = () => {
-        finish()
-        reject(new UploadAbortedError())
-      }
+    }
+    xhr.onerror = () => {
+      finish()
+      reject(new ApiError(0, { title: 'Network error', status: 0, code: 'network' }))
+    }
+    xhr.onabort = () => {
+      finish()
+      reject(new UploadAbortedError())
+    }
 
-      signal?.addEventListener('abort', onAbort)
-      xhr.send(form)
-    })
-  })()
+    signal?.addEventListener('abort', onAbort)
+    xhr.send(form)
+  })
 }
 
 export function uploadVideo(file: File, title: string, options: UploadOptions = {}): Promise<UploadedVideo> {

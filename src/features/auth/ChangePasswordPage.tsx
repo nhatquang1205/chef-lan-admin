@@ -27,7 +27,7 @@ const schema = z
 type FormValues = z.infer<typeof schema>
 
 export default function ChangePasswordPage() {
-  const { user, logout, clearSession } = useAuth()
+  const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [serverError, setServerError] = useState<string | null>(null)
   const {
@@ -51,7 +51,8 @@ export default function ChangePasswordPage() {
       if (!fields.currentPassword && !fields.newPassword) setServerError(messageFor(error))
       return
     }
-    clearSession()
+    // The BFF has already ended the session; logout also tells the other tabs.
+    await logout()
     toast.success('Đã đổi mật khẩu, vui lòng đăng nhập lại')
     navigate('/login', { replace: true })
   }

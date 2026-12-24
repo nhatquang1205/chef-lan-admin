@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 Admin web app for chef Lan's cooking courses (brand "Bon Bocon"). Staff use it to manage courses,
-lessons and lesson videos. It talks to the backend in `../chef-lan` (ASP.NET Core) over
-`/api/v1/admins/**` with a **staff** (Internal) JWT. The customer site is a separate repo, `../chef-lan-web`.
+lessons and lesson videos. It talks only to the admin BFF in `../chef-lan` (`ChefLan.Admin.Bff`), which forwards
+`/api/v1/admins/**` to the courses API with the staff token. The customer site is a separate repo, `../chef-lan-web`.
 
 **Work is planned in `docs/`.** Read `docs/spec.md` first (decisions, API reference, status table), then
 implement **one plan from `docs/plans/` at a time, in order**. When a plan is done, tick it in the status
@@ -21,14 +21,14 @@ Libraries added by the plans (do not swap them without updating `docs/spec.md`):
 
 ```bash
 pnpm install
-pnpm dev            # http://localhost:5173, /api proxied to http://localhost:5059 (the backend's `make run`)
+pnpm dev            # http://localhost:5173, /api proxied to the BFF on http://localhost:5060
 pnpm build          # tsc -b && vite build -> dist/
 pnpm lint           # oxlint (src/components/ui is generated and ignored)
 pnpm dlx shadcn@latest add <component>   # add a shadcn component into src/components/ui
 ```
 
-The backend must be running for anything past the login page: in `../chef-lan`, `docker compose up -d`
-then `make run`. The seeded admin is `admin@cheflan.local`; its password is the backend's
+The backend must be running: in `../chef-lan`, `docker compose up -d`, then `make run` (courses API, :5059, with
+`Smtp__Host=` empty) and `dotnet run --project src/ChefLan.Admin.Bff` (BFF, :5060). The seeded admin is `admin@cheflan.local`; its password is the backend's
 `Seed:AdminPassword` user-secret (ask the user, never hard-code it).
 
 ## Conventions
@@ -54,20 +54,27 @@ then `make run`. The seeded admin is `admin@cheflan.local`; its password is the 
 - Keep it simple: no global state library, no generated API client, no SSR, no tests framework unless a plan
   asks for one.
 
+## Auth and permissions
+
+- The browser holds **no token**: the BFF keeps them in an httpOnly cookie, refreshes them, and every call is
+  same-origin. Never add an `Authorization` header, token storage or refresh logic here.
+- `AuthProvider` (`src/lib/auth/`) gets the user from `GET /api/bff/me` (again on window focus after 5 minutes, and
+  when another tab signs in or out, over `BroadcastChannel`). A 401 from `adminFetch` or an upload signs out locally.
+- `useAuth().can(code)` reads `user.permissions`; a UI hint only, the API enforces each endpoint.
+- A new screen goes inside a `RequirePermission` route group in `App.tsx`, and a new menu item in
+  `src/components/navItems.ts` with its `permission` (`/` opens the first one the user may see).
+- `mustChangePassword` confines the user to `/change-password` (UI only).
+
 ## Deployment
 
 Static files only: `.github/workflows/deploy.yml` builds, rsyncs `dist/` to the VPS and flips a `current` symlink;
-nginx (`deploy/nginx.conf`) serves the admin on `admin.bonbocon.com` and does not proxy the API: the browser calls
-`https://api.bonbocon.com` directly (GitHub variable `API_BASE_URL` -> `VITE_API_BASE_URL`; empty = same origin), so the
-API's CORS must list the admin origin. Setup steps: `deploy/README.md`.
+nginx (`deploy/nginx.conf`) serves the admin on `admin.bonbocon.com` and must send `/api/` there to the BFF (backend
+stock plan 5; do not deploy before it is live). Setup steps: `deploy/README.md`.
 
 ## Things that bite
 
 - **PUT replaces the whole resource** (course, lesson, video). Always send every field from the loaded
   record, not only the edited ones, or omitted fields are cleared (e.g. a course thumbnail).
-- **Refresh tokens rotate, and reusing an old one revokes every session of that account.** Refresh must be
-  single-flight within a tab and coordinated across tabs (see Plan 02). Getting this wrong logs the admin
-  out everywhere.
 - **Reorder endpoints take the complete ordered id list** of the parent's live children, or answer 400
   `order.mismatch`.
 - VND must be whole numbers; the API rejects `150000.5`.

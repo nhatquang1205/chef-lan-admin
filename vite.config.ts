@@ -11,9 +11,9 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // Dev only: /api goes to the local backend, so the browser stays same-origin and the API needs no CORS entry.
+    // Dev only: /api goes to the local BFF (never the API itself), so the browser stays same-origin.
     proxy: {
-      '/api': { target: process.env.VITE_DEV_API_TARGET ?? 'http://localhost:5059', changeOrigin: true },
+      '/api': { target: process.env.VITE_DEV_API_TARGET ?? 'http://localhost:5060', changeOrigin: true },
     },
   },
 })

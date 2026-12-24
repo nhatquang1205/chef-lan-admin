@@ -1,6 +1,7 @@
-import { BookOpen, Receipt, Tags, Users, ChevronDown, KeyRound, LogOut, Menu } from 'lucide-react'
+import { ChevronDown, KeyRound, LogOut, Menu } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
+import { NAV_ITEMS } from '@/components/navItems'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,17 +15,11 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { useAuth } from '@/lib/auth/context'
 import { cn } from '@/lib/utils'
 
-const NAV_ITEMS = [
-  { to: '/courses', label: 'Khóa học', icon: BookOpen },
-  { to: '/categories', label: 'Danh mục', icon: Tags },
-  { to: '/customers', label: 'Khách hàng', icon: Users },
-  { to: '/orders', label: 'Đơn hàng', icon: Receipt },
-]
-
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const { can } = useAuth()
   return (
     <nav className="flex flex-col gap-1">
-      {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+      {NAV_ITEMS.filter((item) => can(item.permission)).map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
@@ -46,7 +41,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 function Brand() {
   return (
-    <Link to="/courses" className="flex items-center gap-2 font-heading text-base font-semibold">
+    <Link to="/" className="flex items-center gap-2 font-heading text-base font-semibold">
       <img src="/logo-128.png" alt="" width={32} height={32} className="size-8 rounded-md" />
       <span>
         Bon Bocon <span className="font-normal text-muted-foreground">— Quản trị</span>

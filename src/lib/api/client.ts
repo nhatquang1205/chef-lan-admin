@@ -1,7 +1,5 @@
 import type { ProblemDetails } from './types'
 
-export const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
-
 export class ApiError extends Error {
   status: number
   problem: ProblemDetails
@@ -22,14 +20,12 @@ export interface ApiFetchOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: unknown
   formData?: FormData
-  token?: string | null
   signal?: AbortSignal
 }
 
 export async function apiFetch<T = void>(path: string, options: ApiFetchOptions = {}): Promise<T> {
-  const { method = 'GET', body, formData, token, signal } = options
+  const { method = 'GET', body, formData, signal } = options
   const headers: Record<string, string> = {}
-  if (token) headers.Authorization = `Bearer ${token}`
 
   let payload: BodyInit | undefined
   if (formData) {
@@ -41,7 +37,7 @@ export async function apiFetch<T = void>(path: string, options: ApiFetchOptions 
 
   let response: Response
   try {
-    response = await fetch(`${API_BASE}${path}`, { method, headers, body: payload, signal })
+    response = await fetch(path, { method, headers, body: payload, signal, credentials: 'same-origin' })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
     throw new ApiError(0, { title: 'Network error', status: 0, code: 'network' })

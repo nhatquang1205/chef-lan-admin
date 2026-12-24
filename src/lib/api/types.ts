@@ -29,22 +29,16 @@ export interface StaffResponse {
   role: string
   jobTitle?: string | null
   mustChangePassword: boolean
+  permissions: string[]
 }
 
-export interface StaffAuthResponse {
-  accessToken: string
-  accessTokenExpiresAt: string
-  refreshToken: string
+export interface BffLoginResponse {
   user: StaffResponse
 }
 
 export interface LoginRequest {
   email: string
   password: string
-}
-
-export interface RefreshRequest {
-  refreshToken: string
 }
 
 export interface ChangePasswordRequest {

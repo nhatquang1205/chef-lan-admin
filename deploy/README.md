@@ -1,12 +1,15 @@
 # Deploying chef-lan-admin to the VPS
 
 The admin is a static site on `admin.bonbocon.com`. GitHub Actions lints and builds it, copies `dist/` to the VPS with
-rsync, and switches a `current` symlink. nginx only serves the files; the browser calls the API directly at
-`https://api.bonbocon.com` (its own host, see `chef-lan/deploy/nginx/api.bonbocon.com`), cross-origin.
+rsync, and switches a `current` symlink. nginx serves the files and must pass `/api/` on the same host to the admin BFF
+(`chef-lan`, backend stock plan 5), which signs staff in and calls the API. The browser never calls
+`api.bonbocon.com` itself.
+
+**Plan 5 is not written yet. Do not deploy this app until nginx sends `admin.bonbocon.com/api` to the BFF.**
 
 ```
-browser -> nginx :443 --(admin.bonbocon.com)--> /var/www/chef-lan-admin/current  (static files)
-browser -> https://api.bonbocon.com (CORS) -> nginx -> 127.0.0.1:5100  (chef-lan API container)
+browser -> nginx :443 --(admin.bonbocon.com)------> /var/www/chef-lan-admin/current  (static files)
+browser -> nginx :443 --(admin.bonbocon.com/api)--> admin BFF -> chef-lan API container
 ```
 
 No Node process and no port of its own on the VPS.
@@ -31,8 +34,7 @@ Run as the deploy user (the same one chef-lan-web and wish-list use).
    ```
    Until the first deploy, the site answers 404/403 (there is no `current` yet). That is expected.
 
-The API needs `Cors__AllowedOrigins__1=https://admin.bonbocon.com` in `~/chef-lan/.env` (and `__0` for the website);
-restart it after editing. The old `admin-cheflan.duckdns.org` host is retired. Behind Cloudflare an upload is limited to 100 MB: upload big videos in the Bunny dashboard and paste the video ID.
+The admin needs no CORS entry in the API. The old `admin-cheflan.duckdns.org` host is retired. Behind Cloudflare an upload is limited to 100 MB: upload big videos in the Bunny dashboard and paste the video ID.
 
 ## GitHub
 
@@ -50,8 +52,7 @@ restart it after editing. The old `admin-cheflan.duckdns.org` host is retired. B
 | | `VPS_HOST` | VPS hostname or IP |
 | | `VPS_USER` | deploy user |
 | | `VPS_PORT` | optional, default 22 |
-| Repository/environment **variable** | `API_BASE_URL` | `https://api.bonbocon.com` (baked into the build as `VITE_API_BASE_URL`; empty = same origin) |
-| | `ADMIN_URL` | `https://admin.bonbocon.com` (health check; optional) |
+| Repository/environment **variable** | `ADMIN_URL` | `https://admin.bonbocon.com` (health check; optional) |
 | | `PUBLIC_SITE_URL` | `https://courses.bonbocon.com` (the "Xem trên trang" link; optional) |
 
 Secrets are per repository, so they must be added here even though the VPS is shared. Variables are under
@@ -81,8 +82,8 @@ Or re-run an older successful workflow run.
 - `rsync: command not found` -> step 2.
 - 403/404 for every page -> `ls -l /var/www/chef-lan-admin/current` (no release yet, or a broken link).
 - Reloading `/courses/12` gives 404 -> the `try_files $uri /index.html;` line is missing.
-- Login fails with "Không kết nối được máy chủ." -> `API_BASE_URL` was empty at build time (the admin then calls its own
-  host), the API's CORS does not list `https://admin.bonbocon.com`, or the API container is down
-  (`docker ps`, `curl -s localhost:5100/health`).
-- Large video upload fails at 1 MB or fills the disk -> the `uploads` block in `api.bonbocon.com`'s nginx file
-  (`client_max_body_size 8g`, `proxy_request_buffering off`) is missing.
+- Login fails -> nginx does not send `/api/` to the BFF, the BFF or the API container is down (`docker ps`,
+  `curl -s localhost:5100/health`), or the BFF's allowed origins do not list `https://admin.bonbocon.com`
+  (403 `bff.bad_origin`).
+- Large video upload fails at 1 MB or fills the disk -> the upload location on the
+  admin host (`client_max_body_size 8g`, `proxy_request_buffering off`, backend stock plan 5) is missing.

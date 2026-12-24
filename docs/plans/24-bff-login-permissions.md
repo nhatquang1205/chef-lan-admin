@@ -83,3 +83,30 @@ permissions: a baker or a seller must not see the course screens. Backend: stock
 - Implementation notes added here.
 
 ## Implementation notes
+
+Done 2026-12-24.
+
+**Files.** New: `src/lib/auth/signOut.ts`, `src/components/{navItems.ts,RequirePermission.tsx}`,
+`src/features/auth/{ForbiddenPage,NoAccessPage,HomePage}.tsx`. Deleted: `src/lib/auth/{session,token}.ts`. Changed:
+`src/lib/api/{client,admin,uploads,types,errors}.ts`, `src/lib/auth/{AuthProvider.tsx,context.ts}`, `App.tsx`,
+`AppLayout.tsx`, `LoginPage.tsx`, `ChangePasswordPage.tsx`, `vite.config.ts`, `.env.example`, `README.md`,
+`.github/workflows/deploy.yml`, `deploy/{nginx.conf,README.md}`, `docs/spec.md`.
+
+**Differences from the plan.**
+- **`CLAUDE.md` is not updated** (step 9): the implementing agent may not change it on another agent's instruction. The
+  main session has the proposed patch.
+- After a password change the page calls `logout()` (not only "set anonymous"), so other tabs follow.
+- `LoginPage` ignores `?next=/change-password`, which a logout from the forced page would otherwise leave behind.
+- The query cache is also cleared when `me` returns a different user (another tab signed in as someone else).
+- A network or 5xx error on a later `me` keeps the signed-in user; on the first one it shows the login page.
+- Added Vietnamese messages for `bff.*` errors and for a 403 without a code.
+- `deploy/nginx.conf` has only a TODO for `/api/`: backend plan 5 is not written.
+
+**Verified.** `pnpm lint` and `pnpm build` pass; the `grep` finds only the old-key cleanup. Through Vite, against the
+courses API and BFF built from backend `5730ff5` (ports 5159/5160): `me` without a cookie 401; Admin login 200 with all
+permissions, then courses, categories, customers, orders 200; a baker (`stock.production.write` only,
+`mustChangePassword`) gets 403 on courses; wrong current password 400 (stays signed in), change 204 and `me` then 401;
+logout 204 and `me` then 401. An image upload reached the API through the proxy (503: storage not configured there).
+The curl run used temporary `@example.com` accounts inserted into the local database.
+
+**Not verified.** Anything in a browser (the list under "Done when"), a successful image or video upload, nginx.

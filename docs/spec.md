@@ -16,22 +16,22 @@ access grants** (plans 10–14). Staff management is not in scope yet.
 | Server state | `@tanstack/react-query` |
 | Forms | `react-hook-form` + `zod` (`@hookform/resolvers`) |
 | Toasts / reorder | `sonner` / `@dnd-kit/core` + `@dnd-kit/sortable` |
-| Auth | Staff login against `/api/v1/admins/auth/*`; tokens in `localStorage`; single-flight refresh, coordinated across tabs |
-| Production hosting | **Its own domain** (separate from the customer site), static files from nginx, which also proxies `/api/` to the API on the same host (same-origin, no CORS). See `deploy/README.md` |
-| API base URL | `VITE_API_BASE_URL` (origin, no `/api`). Empty = same origin; in dev the Vite proxy forwards `/api` to `:5059` |
+| Auth | Through the BFF (`ChefLan.Admin.Bff`): the staff tokens stay in its httpOnly cookie, the browser holds none and never refreshes; menu and routes follow the user's `permissions` |
+| Production hosting | **Its own domain** (separate from the customer site), static files from nginx, which also proxies `/api/` to the BFF on the same host (same-origin, no CORS). Needs backend stock plan 5. See `deploy/README.md` |
+| API base URL | None: the app always calls `/api` on its own origin; in dev the Vite proxy forwards it to the BFF (`VITE_DEV_API_TARGET`, default `:5060`) |
 
 ## API reference (what the plans use)
 
-All admin endpoints need `Authorization: Bearer <staff access token>`. Enums are strings. Money is integer VND.
+The app calls only the BFF, same origin; the session cookie goes along by itself and the BFF attaches the staff token.
+Enums are strings. Money is integer VND.
 
-**Auth** (`/api/v1/admins/auth`)
-- `POST /login` `{ email, password }` → `StaffAuthResponse { accessToken, accessTokenExpiresAt, refreshToken, user: StaffResponse }`
-- `POST /refresh` `{ refreshToken }` → `StaffAuthResponse` (rotates: the old refresh token dies; reusing it revokes all sessions)
-- `POST /logout` `{ refreshToken }` → 204
-- `POST /change-password` `{ currentPassword, newPassword }` → 204, revokes all refresh tokens (log in again)
-- `GET /api/v1/admins/me` → `StaffResponse { id, email, displayName, role, jobTitle?, mustChangePassword }`
+**Auth**
+- `POST /api/bff/login` `{ email, password }` → `{ user: StaffResponse }` · `POST /api/bff/logout` → 204
+- `GET /api/bff/me` → `StaffResponse { id, email, displayName, role, jobTitle?, mustChangePassword, permissions: string[] }`
+- `POST /api/v1/admins/auth/change-password` `{ currentPassword, newPassword }` → 204, ends the session (log in again)
 - Errors: `identity.invalid_credentials` (401), `identity.account_locked`, `identity.account_inactive`,
-  `identity.invalid_refresh_token`, `identity.current_password_incorrect`. Login is rate limited (5/min): 429.
+  `identity.current_password_incorrect`, `bff.not_signed_in` / `bff.session_expired` (401: go to login),
+  `bff.upstream_unavailable`. Login is rate limited (5/min): 429. A missing permission is 403.
 
 **Categories** (read only here)
 - `GET /api/v1/admins/categories?status=&q=` → `CategoryAdminResponse[] { id, name, slug, description?, thumbnailUrl?, displayOrder, status: "Active"|"InActive" }`
@@ -110,7 +110,7 @@ Implement in order; each plan leaves the app building and usable.
 | 21 | [Free orders](plans/21-free-orders.md) — needs backend payments plan 05 | done |
 | 22 | [Customer province, required email, CSV import](plans/22-customer-province-csv.md) — needs backend customer-profile B1 | done |
 | 23 | [Grant dialog: load more and select several at once](plans/23-grant-dialog-multi-select.md) | done |
-| 24 | [Sign in through the BFF, menu and routes by permission](plans/24-bff-login-permissions.md) — needs backend stock plans 1, 2; deploy with stock plan 5 | todo |
+| 24 | [Sign in through the BFF, menu and routes by permission](plans/24-bff-login-permissions.md) — needs backend stock plans 1, 2; deploy with stock plan 5 | done |
 
 Plans 12–14 depend on backend work in `../chef-lan/docs/customer-invitations/` (B1 email, B2 customers API, B3
 invitations). 10 and 11 need no backend change and can be done first.
@@ -118,7 +118,7 @@ invitations). 10 and 11 need no backend change and can be done first.
 ## Deployment
 
 GitHub Actions (`.github/workflows/deploy.yml`) builds and rsyncs `dist/` to `/var/www/chef-lan-admin/releases/<sha>` and
-switches `current`; nginx config and the one-time setup are in `deploy/`. `VITE_API_BASE_URL` stays empty in production.
+switches `current`; nginx config and the one-time setup are in `deploy/`. The build takes no API URL (the BFF is on the same origin).
 
 ## Later (not planned yet)
 

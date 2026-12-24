@@ -25,7 +25,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # The VITE_* values below are inlined at build time, and API_BASE_URL / PUBLIC_SITE_URL are variables of the
+    # The VITE_* value below is inlined at build time, and PUBLIC_SITE_URL is a variable of the
     # `production` environment, which a job only sees when it names that environment.
     environment: production
     steps:
@@ -37,11 +37,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      # VITE_* values are inlined at build time. VITE_API_BASE_URL is the API's origin, without /api:
-      # empty = same origin; production sets the variable API_BASE_URL to https://api.bonbocon.com.
+      # No API URL: the admin calls the BFF on its own origin (/api).
       - run: pnpm build
         env:
-          VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
           VITE_PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
       - uses: actions/upload-artifact@v4
         with:
