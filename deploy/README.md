@@ -5,7 +5,8 @@ rsync, and switches a `current` symlink. nginx serves the files and must pass `/
 (`chef-lan`, backend stock plan 5), which signs staff in and calls the API. The browser never calls
 `api.bonbocon.com` itself.
 
-**Plan 5 is not written yet. Do not deploy this app until nginx sends `admin.bonbocon.com/api` to the BFF.**
+**Do not deploy this app until nginx sends `admin.bonbocon.com/api` to the BFF.** The blocks are in `deploy/nginx.conf`;
+the order of the first rollout is in chef-lan `deploy/README.md` ("Stock module and admin BFF: first deploy").
 
 ```
 browser -> nginx :443 --(admin.bonbocon.com)------> /var/www/chef-lan-admin/current  (static files)
