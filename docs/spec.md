@@ -110,6 +110,7 @@ Implement in order; each plan leaves the app building and usable.
 | 21 | [Free orders](plans/21-free-orders.md) — needs backend payments plan 05 | done |
 | 22 | [Customer province, required email, CSV import](plans/22-customer-province-csv.md) — needs backend customer-profile B1 | done |
 | 23 | [Grant dialog: load more and select several at once](plans/23-grant-dialog-multi-select.md) | done |
+| 24 | [Sign in through the BFF, menu and routes by permission](plans/24-bff-login-permissions.md) — needs backend stock plans 1, 2; deploy with stock plan 5 | todo |
 
 Plans 12–14 depend on backend work in `../chef-lan/docs/customer-invitations/` (B1 email, B2 customers API, B3
 invitations). 10 and 11 need no backend change and can be done first.
