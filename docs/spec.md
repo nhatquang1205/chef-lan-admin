@@ -86,7 +86,8 @@ Enums are strings. Money is integer VND.
 - `POST /api/v1/admins/staff/{id}/reset-password` `{}` → 204
 - Errors: `identity.email_taken`, `group_name_taken`, `unknown_group`, `unknown_permission`, `admin_only`, `cannot_change_self`, `default_password_not_set`, `user_not_found`, `group_not_found`.
 
-**Stock** (`/api/v1/stock/`, plan 26; full shapes in `../chef-lan/docs/stock/plans/03`, `04`, `07`)
+**Stock** (`/api/v1/stock/`, plan 26; full shapes in `../chef-lan/docs/stock/plans/03`, `04`, `07`, `09`)
+- `POST products/import/preview` multipart `file` · `POST products/import` multipart `file`, `trackedGroups` (repeated); shapes in stock plan 9. `ProductResponse.kiotVietCode`
 - `GET products?q=&categoryId=&trackStock=` · `GET products/units` · `POST` / `PUT products/{id}` `{ code?, name, unit, categoryId?, salePriceVnd, shelfLifeDays?, trackStock }` · `DELETE`
 - `GET` / `POST product-categories`, `PUT` / `DELETE product-categories/{id}` `{ name, sortOrder }` · the same for `shifts` `{ name, startTime, endTime }` ("HH:mm")
 - `GET batches?status=&mine=&page=&pageSize=` · `POST` / `PUT batches/{id}` `{ productId, quantity, note? }` · `DELETE` · `POST batches/{id}/approve` `{ quantity? }`
@@ -131,6 +132,7 @@ Implement in order; each plan leaves the app building and usable.
 | 26 | [Stock screens: batches, shift, reports, catalog](plans/26-stock-screens.md) — needs backend stock plans 4, 7 | done |
 | 27 | [Close form draft: keep typed values when leaving](plans/27-close-form-draft.md) | done |
 | 28 | [Stock product images: catalog, picker, count forms](plans/28-product-image.md) — needs backend stock plan 8 | done |
+| 29 | [KiotViet product import](plans/29-kiotviet-product-import.md) — needs backend stock plan 9 | done |
 
 Plans 12–14 depend on backend work in `../chef-lan/docs/customer-invitations/` (B1 email, B2 customers API, B3
 invitations). 10 and 11 need no backend change and can be done first.

@@ -20,6 +20,7 @@ import LessonPage from '@/features/lessons/LessonPage'
 import StaffPage from '@/features/staff/StaffPage'
 import BatchesPage from '@/features/stock/batches/BatchesPage'
 import CatalogPage from '@/features/stock/catalog/CatalogPage'
+import ProductImportPage from '@/features/stock/catalog/ProductImportPage'
 import ReportsPage from '@/features/stock/reports/ReportsPage'
 import SessionDetailPage from '@/features/stock/reports/SessionDetailPage'
 import ShiftPage from '@/features/stock/shift/ShiftPage'
@@ -61,6 +62,7 @@ export default function App() {
           </Route>
           <Route element={<RequirePermission code="stock.catalog.manage" />}>
             <Route path="/stock/catalog" element={<CatalogPage />} />
+            <Route path="/stock/catalog/import" element={<ProductImportPage />} />
           </Route>
           <Route element={<RequirePermission code="staff.manage" />}>
             <Route path="/staff" element={<StaffPage />} />

@@ -56,7 +56,7 @@ export function buildRows(
 }
 
 // Accent-insensitive, so "banh mi" finds "Bánh mì".
-const fold = (text: string) =>
+export const fold = (text: string) =>
   text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

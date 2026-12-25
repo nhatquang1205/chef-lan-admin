@@ -63,6 +63,11 @@ const MESSAGES: Record<string, string> = {
   'upload.storage_failed': 'Không lưu được ảnh. Vui lòng thử lại.',
   'upload.video_host_not_configured': 'Máy chủ chưa cấu hình Bunny.',
   'upload.video_host_failed': 'Tải video lên thất bại. Vui lòng thử lại.',
+  'stock.import_no_file': 'Chưa chọn file.',
+  'stock.import_too_large': 'File quá lớn (tối đa 5 MB và 5000 dòng).',
+  'stock.import_invalid_file': 'Không đọc được file. Hãy chọn file Excel (.xlsx) xuất từ KiotViet.',
+  'stock.import_missing_columns':
+    'File thiếu cột bắt buộc. Cần có các cột: Item code, Dish name, Dish Group (3 Levels), Selling price (file xuất từ KiotViet bằng tiếng Anh).',
   'stock.product_code_taken': 'Mã sản phẩm đã được dùng.',
   'stock.category_name_taken': 'Đã có danh mục tên này.',
   'stock.category_in_use': 'Danh mục còn sản phẩm. Hãy chuyển sản phẩm sang danh mục khác trước.',
@@ -86,6 +91,18 @@ const MESSAGES: Record<string, string> = {
   'stock.category_not_found': 'Không tìm thấy dữ liệu. Tải lại trang.',
   'stock.shift_not_found': 'Không tìm thấy dữ liệu. Tải lại trang.',
 }
+
+const IMPORT_ROW_MESSAGES: Record<string, string> = {
+  missing_code: 'Thiếu mã hàng.',
+  invalid_code: 'Mã hàng không hợp lệ (1-40 ký tự: chữ không dấu, số, dấu . _ -).',
+  duplicate_code: 'Mã hàng bị trùng trong file.',
+  missing_name: 'Thiếu tên.',
+  name_too_long: 'Tên quá dài (tối đa 200 ký tự).',
+  group_too_long: 'Tên nhóm hàng quá dài (tối đa 200 ký tự).',
+  invalid_price: 'Giá bán không hợp lệ (phải là số nguyên không âm).',
+}
+
+export const importRowMessage = (code: string) => IMPORT_ROW_MESSAGES[code] ?? 'Dòng không hợp lệ.'
 
 const FALLBACK = 'Đã có lỗi xảy ra. Vui lòng thử lại.'
 

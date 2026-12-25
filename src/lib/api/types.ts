@@ -526,6 +526,47 @@ export interface ProductResponse {
   shelfLifeDays?: number | null
   trackStock: boolean
   imageUrl?: string | null
+  kiotVietCode?: string | null
+}
+
+export type ProductImportAction = 'Create' | 'Update' | 'Unchanged' | 'Error'
+
+export type ProductImportChange = 'name' | 'category' | 'salePrice'
+
+export interface ProductImportGroup {
+  name: string
+  rowCount: number
+  // Null when the category will be created.
+  categoryId: number | null
+  trackStock: boolean
+}
+
+export interface ProductImportRow {
+  rowNumber: number
+  kiotVietCode: string | null
+  name: string | null
+  group: string | null
+  salePriceVnd: number | null
+  action: ProductImportAction
+  productId: number | null
+  code: string | null
+  changes: ProductImportChange[]
+  error: string | null
+}
+
+export interface ProductImportPreview {
+  counts: { create: number; update: number; unchanged: number; error: number }
+  groups: ProductImportGroup[]
+  rows: ProductImportRow[]
+  notInFile: { productId: number; code: string; name: string; kiotVietCode: string }[]
+}
+
+export interface ProductImportResult {
+  created: number
+  updated: number
+  unchanged: number
+  errors: number
+  categoriesCreated: number
 }
 
 export interface ProductRequest {

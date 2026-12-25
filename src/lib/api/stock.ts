@@ -11,6 +11,8 @@ import type {
   PagedResult,
   ProductCategoryRequest,
   ProductCategoryResponse,
+  ProductImportPreview,
+  ProductImportResult,
   ProductListParams,
   ProductRequest,
   ProductResponse,
@@ -48,6 +50,21 @@ export const createProduct = (input: ProductRequest) => write<ProductResponse>('
 export const updateProduct = (id: number, input: ProductRequest) =>
   write<ProductResponse>(`/products/${id}`, 'PUT', input)
 export const deleteProduct = (id: number) => write(`/products/${id}`, 'DELETE')
+
+export function previewProductImport(file: File) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return adminFetch<ProductImportPreview>(`${BASE}/products/import/preview`, { method: 'POST', formData })
+}
+
+export async function applyProductImport(file: File, trackedGroups: string[]) {
+  const formData = new FormData()
+  formData.append('file', file)
+  for (const group of trackedGroups) formData.append('trackedGroups', group)
+  const result = await adminFetch<ProductImportResult>(`${BASE}/products/import`, { method: 'POST', formData })
+  await invalidateStock()
+  return result
+}
 
 export const listProductCategories = () => read<ProductCategoryResponse[]>('/product-categories')
 export const createProductCategory = (input: ProductCategoryRequest) => write('/product-categories', 'POST', input)

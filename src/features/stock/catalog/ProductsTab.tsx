@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Plus, Search } from 'lucide-react'
+import { FileUp, Plus, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import ProductThumb from '@/components/ProductThumb'
 import { EmptyState, ErrorState, LoadingState } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
@@ -128,7 +128,15 @@ export default function ProductsTab() {
             <SelectItem value="no">Quản lý tồn: Không</SelectItem>
           </SelectContent>
         </Select>
-        <div className="sm:ml-auto">{addButton}</div>
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
+          <Button variant="outline" asChild>
+            <Link to="/stock/catalog/import">
+              <FileUp data-icon="inline-start" />
+              Nhập từ KiotViet
+            </Link>
+          </Button>
+          {addButton}
+        </div>
       </div>
 
       {products.isPending ? (
@@ -158,7 +166,12 @@ export default function ProductsTab() {
             <TableBody>
               {products.data?.map((product) => (
                 <TableRow key={product.id} className="cursor-pointer" onClick={() => openDialog(product)}>
-                  <TableCell className="font-mono text-xs whitespace-nowrap">{product.code}</TableCell>
+                  <TableCell className="font-mono text-xs whitespace-nowrap">
+                    {product.code}
+                    {product.kiotVietCode && product.kiotVietCode !== product.code && (
+                      <div className="text-muted-foreground">{product.kiotVietCode}</div>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <ProductThumb url={product.imageUrl} alt="" />
