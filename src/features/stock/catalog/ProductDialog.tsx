@@ -2,11 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Loader2, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import FieldLabel from '@/components/FieldLabel'
+import ImageField from '@/components/ImageField'
+import ProductThumb from '@/components/ProductThumb'
 import VndInput from '@/components/VndInput'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -22,6 +24,8 @@ import {
   updateProduct,
 } from '@/lib/api/stock'
 import type { ProductRequest, ProductResponse } from '@/lib/api/types'
+import { uploadImage } from '@/lib/api/uploads'
+import { imageUrlSchema } from '@/lib/imageUrl'
 
 const NONE = 'none'
 
@@ -42,6 +46,7 @@ const schema = z.object({
     .trim()
     .refine((v) => v === '' || (/^\d{1,5}$/.test(v) && Number(v) > 0), 'Nhập số ngày nguyên dương hoặc để trống.'),
   trackStock: z.boolean(),
+  imageUrl: imageUrlSchema,
 })
 
 type FormValues = z.infer<typeof schema>
@@ -55,6 +60,7 @@ function toValues(product?: ProductResponse | null): FormValues {
     salePriceVnd: product?.salePriceVnd ?? null,
     shelfLifeDays: product?.shelfLifeDays ? String(product.shelfLifeDays) : '',
     trackStock: product?.trackStock ?? true,
+    imageUrl: product?.imageUrl ?? '',
   }
 }
 
@@ -87,8 +93,11 @@ function ProductForm({ product, onDone }: { product: ProductResponse | null; onD
     control,
     handleSubmit,
     setError,
-    formState: { errors },
+    setValue,
+    formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toValues(product) })
+  const [file, setFile] = useState<File | null>(null)
+  const imageUrl = useWatch({ control, name: 'imageUrl' })
 
   const save = useMutation({
     mutationFn: (input: ProductRequest) => (product ? updateProduct(product.id, input) : createProduct(input)),
@@ -96,6 +105,7 @@ function ProductForm({ product, onDone }: { product: ProductResponse | null; onD
 
   const onSubmit = async (values: FormValues) => {
     try {
+      const uploadedUrl = file ? (await uploadImage(file)).url : values.imageUrl.trim() || null
       await save.mutateAsync({
         code: values.code.trim() || null,
         name: values.name.trim(),
@@ -104,6 +114,7 @@ function ProductForm({ product, onDone }: { product: ProductResponse | null; onD
         salePriceVnd: values.salePriceVnd!,
         shelfLifeDays: values.shelfLifeDays.trim() === '' ? null : Number(values.shelfLifeDays),
         trackStock: values.trackStock,
+        imageUrl: uploadedUrl,
       })
     } catch (error) {
       let mapped = false
@@ -229,18 +240,29 @@ function ProductForm({ product, onDone }: { product: ProductResponse | null; onD
         </div>
       </div>
 
+      <ImageField
+        label="Ảnh sản phẩm"
+        url={imageUrl}
+        urlInput={register('imageUrl')}
+        urlError={errors.imageUrl?.message}
+        onClearUrl={() => setValue('imageUrl', '', { shouldDirty: true })}
+        file={file}
+        onFileChange={setFile}
+        preview={(src) => <ProductThumb url={src} alt="Ảnh sản phẩm" className="size-32" />}
+      />
+
       <DialogFooter>
         {product && (
-          <Button type="button" variant="destructive" className="sm:mr-auto" onClick={() => setDeleting(true)}>
+          <Button type="button" variant="destructive" className="sm:mr-auto" disabled={isSubmitting} onClick={() => setDeleting(true)}>
             <Trash2 data-icon="inline-start" />
             Xoá
           </Button>
         )}
-        <Button type="button" variant="outline" disabled={save.isPending} onClick={onDone}>
+        <Button type="button" variant="outline" disabled={isSubmitting} onClick={onDone}>
           Hủy
         </Button>
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending && <Loader2 className="animate-spin" />}
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting && <Loader2 className="animate-spin" />}
           {product ? 'Lưu thay đổi' : 'Tạo sản phẩm'}
         </Button>
       </DialogFooter>

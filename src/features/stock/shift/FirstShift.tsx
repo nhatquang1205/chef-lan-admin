@@ -9,8 +9,7 @@ import { Button } from '@/components/ui/button'
 import { messageFor } from '@/lib/api/errors'
 import { invalidateStock, takeOver } from '@/lib/api/stock'
 import type { TakeOverRequest } from '@/lib/api/types'
-import ProductCell from '../ProductCell'
-import ProductRows, { SearchBox } from './ProductRows'
+import ProductRows, { RowProduct, SearchBox } from './ProductRows'
 import { buildRows, defaultShift, matches, productIdOfKey, rowKey } from './rows'
 import ShiftSelect from './ShiftSelect'
 import { useShifts, useTrackedProducts } from './useTrackedProducts'
@@ -73,7 +72,7 @@ export default function FirstShift() {
       <ProductRows rows={rows}>
         {(row) => (
           <li className="flex items-center justify-between gap-3 rounded-lg border bg-card p-3">
-            <ProductCell item={row} />
+            <RowProduct row={row} />
             <div className="w-24 shrink-0">
               <Controller
                 control={control}

@@ -12,8 +12,7 @@ import { invalidateStock, takeOver } from '@/lib/api/stock'
 import type { SessionResponse, ShiftResponse, TakeOverRequest } from '@/lib/api/types'
 import { shopToday } from '@/lib/stockTime'
 import { cn } from '@/lib/utils'
-import ProductCell from '../ProductCell'
-import ProductRows, { SearchBox } from './ProductRows'
+import ProductRows, { RowProduct, SearchBox } from './ProductRows'
 import { buildRows, defaultShift, matches, productIdOfKey, rowKey } from './rows'
 import ShiftSelect from './ShiftSelect'
 import { useShifts, useTrackedProducts } from './useTrackedProducts'
@@ -108,7 +107,7 @@ export default function TakeOverCard({ session }: { session: SessionResponse }) 
                       differs(row.productId, counts[rowKey(row.productId)]) && 'border-amber-500 bg-amber-50',
                     )}
                   >
-                    <ProductCell item={row} />
+                    <RowProduct row={row} />
                     <div className="flex shrink-0 items-center gap-2">
                       <p className="text-right text-xs text-muted-foreground">
                         Ca trước

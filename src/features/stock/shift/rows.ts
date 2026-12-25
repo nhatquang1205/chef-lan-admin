@@ -6,6 +6,7 @@ export interface StockRow {
   productCode: string
   productName: string
   unit: string
+  imageUrl: string | null
   line?: SessionLineResponse
   group: string | null
 }
@@ -15,15 +16,18 @@ const fromProduct = (product: ProductResponse, line?: SessionLineResponse): Stoc
   productCode: product.code,
   productName: product.name,
   unit: product.unit,
+  imageUrl: product.imageUrl ?? null,
   line,
   group: product.category?.name ?? 'Không có danh mục',
 })
 
-const fromLine = (line: SessionLineResponse): StockRow => ({
+// A line carries no image, so it comes from the tracked product, if it still is one.
+const fromLine = (line: SessionLineResponse, product?: ProductResponse): StockRow => ({
   productId: line.productId,
   productCode: line.productCode,
   productName: line.productName,
   unit: line.unit,
+  imageUrl: product?.imageUrl ?? null,
   line,
   group: null,
 })
@@ -44,8 +48,9 @@ export function buildRows(
       ...lines.filter((l) => !trackedIds.has(l.productId)).map((l) => ({ ...fromLine(l), group: 'Không còn quản lý tồn' })),
     ]
   }
+  const trackedById = new Map(tracked.map((p) => [p.id, p]))
   return [
-    ...lines.map(fromLine),
+    ...lines.map((l) => fromLine(l, trackedById.get(l.productId))),
     ...tracked.filter((p) => keep.has(p.id) && !byProduct.has(p.id)).map((p) => ({ ...fromProduct(p), group: null })),
   ]
 }

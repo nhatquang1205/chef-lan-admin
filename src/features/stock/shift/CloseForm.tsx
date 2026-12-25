@@ -22,10 +22,9 @@ import type { CloseSessionRequest, ProductResponse, SessionResponse, WasteReason
 import { WASTE_REASON_LABEL } from '@/lib/format'
 import { useUnsavedChangesPrompt } from '@/lib/useUnsavedChangesPrompt'
 import Difference from '../Difference'
-import ProductCell from '../ProductCell'
 import * as closeDraft from './closeDraft'
 import type { CloseValues as FormValues, DraftMode } from './closeDraft'
-import ProductRows, { SearchBox } from './ProductRows'
+import ProductRows, { RowProduct, SearchBox } from './ProductRows'
 import { buildRows, matches, productIdOfKey, rowKey, type StockRow } from './rows'
 import { useCloseDraft } from './useCloseDraft'
 import { usePendingBatches } from './usePendingBatches'
@@ -100,7 +99,7 @@ function CloseRow({ control, row }: { control: Control<FormValues>; row: StockRo
       data-product={row.productId}
     >
       <div className="flex min-w-0 items-start justify-between gap-2 md:flex-1 md:flex-col md:justify-start">
-        <ProductCell item={row} />
+        <RowProduct row={row} />
         {required && <Badge variant="outline">Bắt buộc đếm</Badge>}
       </div>
       <dl className="grid grid-cols-2 gap-x-3 md:w-32 md:shrink-0">

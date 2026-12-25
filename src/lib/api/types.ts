@@ -525,6 +525,7 @@ export interface ProductResponse {
   salePriceVnd: number
   shelfLifeDays?: number | null
   trackStock: boolean
+  imageUrl?: string | null
 }
 
 export interface ProductRequest {
@@ -535,6 +536,7 @@ export interface ProductRequest {
   salePriceVnd: number
   shelfLifeDays: number | null
   trackStock: boolean
+  imageUrl: string | null
 }
 
 export interface ProductListParams {

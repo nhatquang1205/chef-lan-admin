@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { ImageOff, Loader2, Upload, X } from 'lucide-react'
+import { ImageOff, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
@@ -16,21 +16,14 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import FieldLabel from '@/components/FieldLabel'
+import ImageField from '@/components/ImageField'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { createCategory, updateCategory } from '@/lib/api/categories'
 import { fieldErrors, messageFor } from '@/lib/api/errors'
 import type { CategoryAdminResponse, CategoryRequest } from '@/lib/api/types'
-import { uploadImage, validateImage } from '@/lib/api/uploads'
-
-const isHttpUrl = (value: string) => {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
+import { uploadImage } from '@/lib/api/uploads'
+import { imageUrlSchema } from '@/lib/imageUrl'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Vui lòng nhập tên danh mục.').max(120, 'Tối đa 120 ký tự.'),
@@ -40,11 +33,7 @@ const schema = z.object({
     .trim()
     .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 2147483647), 'Nhập số nguyên không âm hoặc để trống.'),
   active: z.boolean(),
-  thumbnailUrl: z
-    .string()
-    .trim()
-    .max(1000, 'Tối đa 1000 ký tự.')
-    .refine((v) => v === '' || isHttpUrl(v), 'Đường dẫn phải bắt đầu bằng http:// hoặc https://.'),
+  thumbnailUrl: imageUrlSchema,
 })
 
 type FormValues = z.infer<typeof schema>
@@ -91,51 +80,13 @@ function CategoryForm({ category, onDone }: { category?: CategoryAdminResponse |
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toValues(category) })
 
-  const fileInput = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
-  const [fileError, setFileError] = useState<string | null>(null)
-  const [objectUrl, setObjectUrl] = useState<string | null>(null)
-  const [showUrlInput, setShowUrlInput] = useState(false)
-
-  const previewRef = useRef<string | null>(null)
-
-  useEffect(() => () => {
-    if (previewRef.current) URL.revokeObjectURL(previewRef.current)
-  }, [])
-
-  const replacePreview = (picked: File | null) => {
-    if (previewRef.current) URL.revokeObjectURL(previewRef.current)
-    previewRef.current = picked ? URL.createObjectURL(picked) : null
-    setObjectUrl(previewRef.current)
-    setFile(picked)
-  }
 
   const thumbnailUrl = useWatch({ control, name: 'thumbnailUrl' })
-  const preview = file ? objectUrl : isHttpUrl(thumbnailUrl.trim()) ? thumbnailUrl.trim() : null
 
   const save = useMutation({
     mutationFn: (input: CategoryRequest) => (category ? updateCategory(category.id, input) : createCategory(input)),
   })
-
-  const pick = (picked: File | undefined) => {
-    if (!picked) return
-    const problem = validateImage(picked)
-    if (problem) {
-      setFileError(problem)
-      return
-    }
-    setFileError(null)
-    replacePreview(picked)
-    setShowUrlInput(false)
-    setValue('thumbnailUrl', '', { shouldDirty: true })
-  }
-
-  const clearImage = () => {
-    replacePreview(null)
-    setFileError(null)
-    setShowUrlInput(false)
-    setValue('thumbnailUrl', '', { shouldDirty: true })
-  }
 
   const onSubmit = async (values: FormValues) => {
     try {
@@ -204,58 +155,20 @@ function CategoryForm({ category, onDone }: { category?: CategoryAdminResponse |
         </div>
       </div>
 
-      <div className="flex flex-col gap-3">
-        <FieldLabel>Ảnh danh mục</FieldLabel>
-        <div className="flex flex-wrap items-start gap-4">
+      <ImageField
+        label="Ảnh danh mục"
+        url={thumbnailUrl}
+        urlInput={register('thumbnailUrl')}
+        urlError={errors.thumbnailUrl?.message}
+        onClearUrl={() => setValue('thumbnailUrl', '', { shouldDirty: true })}
+        file={file}
+        onFileChange={setFile}
+        preview={(src) => (
           <div className="flex aspect-video w-40 items-center justify-center overflow-hidden rounded-lg border bg-muted text-muted-foreground">
-            {preview ? <img src={preview} alt="Ảnh danh mục" className="size-full object-cover" /> : <ImageOff className="size-6" />}
+            {src ? <img src={src} alt="Ảnh danh mục" className="size-full object-cover" /> : <ImageOff className="size-6" />}
           </div>
-          <div className="flex flex-col items-start gap-2">
-            <input
-              ref={fileInput}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="hidden"
-              onChange={(e) => {
-                pick(e.target.files?.[0])
-                e.target.value = ''
-              }}
-            />
-            <Button type="button" variant="outline" size="sm" onClick={() => fileInput.current?.click()}>
-              <Upload /> Tải ảnh lên
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                replacePreview(null)
-                setFileError(null)
-                setShowUrlInput(true)
-              }}
-            >
-              Dùng đường dẫn
-            </Button>
-            {(file || thumbnailUrl.trim() !== '' || showUrlInput) && (
-              <Button type="button" variant="ghost" size="sm" onClick={clearImage}>
-                <X /> Xóa ảnh
-              </Button>
-            )}
-            <p className="text-xs text-muted-foreground">JPEG, PNG hoặc WebP, tối đa 15 MB.</p>
-          </div>
-        </div>
-        {(showUrlInput || (!file && thumbnailUrl !== '')) && (
-          <Input
-            aria-label="Đường dẫn ảnh"
-            placeholder="https://..."
-            aria-invalid={!!errors.thumbnailUrl}
-            {...register('thumbnailUrl')}
-          />
         )}
-        {(fileError ?? errors.thumbnailUrl?.message) && (
-          <p className="text-sm text-destructive">{fileError ?? errors.thumbnailUrl?.message}</p>
-        )}
-      </div>
+      />
 
       <DialogFooter>
         <Button type="button" variant="outline" disabled={save.isPending} onClick={onDone}>

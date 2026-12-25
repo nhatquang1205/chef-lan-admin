@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Plus, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import ProductThumb from '@/components/ProductThumb'
 import { EmptyState, ErrorState, LoadingState } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -159,9 +160,12 @@ export default function ProductsTab() {
                 <TableRow key={product.id} className="cursor-pointer" onClick={() => openDialog(product)}>
                   <TableCell className="font-mono text-xs whitespace-nowrap">{product.code}</TableCell>
                   <TableCell>
-                    <button type="button" className="text-left font-medium hover:underline">
-                      {product.name}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <ProductThumb url={product.imageUrl} alt="" />
+                      <button type="button" className="text-left font-medium hover:underline">
+                        {product.name}
+                      </button>
+                    </div>
                   </TableCell>
                   <TableCell>{product.category?.name ?? '—'}</TableCell>
                   <TableCell>{product.unit}</TableCell>

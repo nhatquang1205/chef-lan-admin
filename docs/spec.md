@@ -130,6 +130,7 @@ Implement in order; each plan leaves the app building and usable.
 | 25 | [Staff accounts and permission groups](plans/25-staff-and-groups.md) — needs backend stock plans 1, 6 | done |
 | 26 | [Stock screens: batches, shift, reports, catalog](plans/26-stock-screens.md) — needs backend stock plans 4, 7 | done |
 | 27 | [Close form draft: keep typed values when leaving](plans/27-close-form-draft.md) | done |
+| 28 | [Stock product images: catalog, picker, count forms](plans/28-product-image.md) — needs backend stock plan 8 | done |
 
 Plans 12–14 depend on backend work in `../chef-lan/docs/customer-invitations/` (B1 email, B2 customers API, B3
 invitations). 10 and 11 need no backend change and can be done first.

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ChevronsUpDown } from 'lucide-react'
 import { useState } from 'react'
+import ProductThumb from '@/components/ProductThumb'
 import { Button } from '@/components/ui/button'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -12,6 +13,7 @@ export interface PickerProduct {
   code: string
   name: string
   unit: string
+  imageUrl?: string | null
 }
 
 const label = (product: PickerProduct) => `${product.code} — ${product.name} (${product.unit})`
@@ -48,8 +50,11 @@ export default function ProductPicker({ id, value, onChange, extra = [], invalid
           aria-invalid={invalid}
           className="w-full min-w-0 justify-between font-normal"
         >
-          <span className={cn('truncate', !selected && 'text-muted-foreground')}>
-            {selected ? label(selected) : 'Chọn sản phẩm'}
+          <span className="flex min-w-0 items-center gap-2">
+            {selected && <ProductThumb url={selected.imageUrl} alt="" className="size-6" />}
+            <span className={cn('truncate', !selected && 'text-muted-foreground')}>
+              {selected ? label(selected) : 'Chọn sản phẩm'}
+            </span>
           </span>
           <ChevronsUpDown className="opacity-50" />
         </Button>
@@ -73,6 +78,7 @@ export default function ProductPicker({ id, value, onChange, extra = [], invalid
                     setOpen(false)
                   }}
                 >
+                  <ProductThumb url={product.imageUrl} alt="" />
                   {label(product)}
                 </CommandItem>
               ))}
