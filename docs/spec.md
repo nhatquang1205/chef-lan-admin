@@ -129,6 +129,7 @@ Implement in order; each plan leaves the app building and usable.
 | 24 | [Sign in through the BFF, menu and routes by permission](plans/24-bff-login-permissions.md) — needs backend stock plans 1, 2; deploy with stock plan 5 | done |
 | 25 | [Staff accounts and permission groups](plans/25-staff-and-groups.md) — needs backend stock plans 1, 6 | done |
 | 26 | [Stock screens: batches, shift, reports, catalog](plans/26-stock-screens.md) — needs backend stock plans 4, 7 | done |
+| 27 | [Close form draft: keep typed values when leaving](plans/27-close-form-draft.md) | todo |
 
 Plans 12–14 depend on backend work in `../chef-lan/docs/customer-invitations/` (B1 email, B2 customers API, B3
 invitations). 10 and 11 need no backend change and can be done first.
