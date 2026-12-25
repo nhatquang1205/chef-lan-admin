@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { Controller, useFieldArray, useForm, useWatch, type Control, type FieldErrors } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import ConfirmDialog from '@/components/ConfirmDialog'
 import FieldLabel from '@/components/FieldLabel'
 import ProductPicker from '@/components/ProductPicker'
 import QuantityInput from '@/components/QuantityInput'
@@ -17,22 +18,20 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { messageFor, missingCountCodes } from '@/lib/api/errors'
 import { closeSession, invalidateStock } from '@/lib/api/stock'
-import type { CloseSessionRequest, SessionResponse, WasteReason } from '@/lib/api/types'
+import type { CloseSessionRequest, ProductResponse, SessionResponse, WasteReason } from '@/lib/api/types'
 import { WASTE_REASON_LABEL } from '@/lib/format'
 import { useUnsavedChangesPrompt } from '@/lib/useUnsavedChangesPrompt'
 import Difference from '../Difference'
 import ProductCell from '../ProductCell'
+import * as closeDraft from './closeDraft'
+import type { CloseValues as FormValues, DraftMode } from './closeDraft'
 import ProductRows, { SearchBox } from './ProductRows'
 import { buildRows, matches, productIdOfKey, rowKey, type StockRow } from './rows'
+import { useCloseDraft } from './useCloseDraft'
 import { usePendingBatches } from './usePendingBatches'
 import { useTrackedProducts } from './useTrackedProducts'
 
 const REASONS = Object.keys(WASTE_REASON_LABEL) as WasteReason[]
-
-interface FormValues {
-  rows: Record<string, { sold?: number | null; counted?: number | null }>
-  waste: { productId: number | null; quantity: number | null; reason: WasteReason | null; note: string }[]
-}
 
 const buildSchema = (required: number[]) =>
   z
@@ -162,12 +161,39 @@ interface Props {
   onDone: () => void
 }
 
-export default function CloseForm({ session, onDone }: Props) {
+export default function CloseForm(props: Props) {
   const products = useTrackedProducts()
+
+  // A failed refetch must not unmount the form, so only the first load blocks it.
+  if (!products.data) {
+    return products.isError ? (
+      <ErrorState error={products.error} onRetry={() => void products.refetch()} />
+    ) : (
+      <LoadingState />
+    )
+  }
+  return <CloseFields {...props} products={products.data} />
+}
+
+// Products the form can show: tracked ones and the session's lines.
+const knownProducts = (session: SessionResponse, products: ProductResponse[]) =>
+  new Set([...products.map((p) => p.id), ...session.lines.map((l) => l.productId)])
+
+function CloseFields({ session, products, onDone }: Props & { products: ProductResponse[] }) {
   const batches = usePendingBatches()
-  const [showAll, setShowAll] = useState(false)
+  // Fixed at mount: saving a close turns the session to Closed while the form is still open.
+  const [mode] = useState<DraftMode>(() => (session.status === 'Closed' ? `correct@${session.closedAt}` : 'close'))
+  const [{ initial, draft }] = useState(() => {
+    const draft = closeDraft.load(session.id, mode)
+    if (!draft) return { initial: toValues(session), draft }
+    const known = knownProducts(session, products)
+    const waste = draft.waste.filter((w) => w.productId === null || known.has(w.productId))
+    return { initial: { rows: draft.rows, waste }, draft }
+  })
+  const [restored, setRestored] = useState(draft !== null)
+  const [leaving, setLeaving] = useState(false)
+  const [showAll, setShowAll] = useState(draft?.showAll ?? false)
   const [search, setSearch] = useState('')
-  const [initial] = useState(() => toValues(session))
   const correcting = session.status === 'Closed'
 
   const required = session.lines.filter((l) => l.opening > 0 || l.produced > 0).map((l) => l.productId)
@@ -181,17 +207,23 @@ export default function CloseForm({ session, onDone }: Props) {
     control,
     handleSubmit,
     getValues,
+    reset,
     setError,
     formState: { errors, isDirty },
   } = useForm<FormValues>({ resolver, defaultValues: initial })
   const waste = useFieldArray({ control, name: 'waste' })
   const wasteValues = useWatch({ control, name: 'waste' })
+  const rowValues = useWatch({ control, name: 'rows' })
   useUnsavedChangesPrompt(isDirty)
+  const stored = useCloseDraft(
+    session.id,
+    mode,
+    { rows: rowValues, waste: wasteValues, showAll },
+    isDirty,
+    draft !== null,
+  )
 
   const save = useMutation({ mutationFn: (input: CloseSessionRequest) => closeSession(session.id, input) })
-
-  if (products.isPending) return <LoadingState />
-  if (products.isError) return <ErrorState error={products.error} onRetry={() => void products.refetch()} />
 
   const entered = new Set([
     ...Object.entries(getValues('rows'))
@@ -199,7 +231,7 @@ export default function CloseForm({ session, onDone }: Props) {
       .map(([key]) => productIdOfKey(key)),
     ...wasteValues.flatMap((w) => (w.productId === null ? [] : [w.productId])),
   ])
-  const rows = buildRows(session.lines, products.data, showAll, entered).filter(
+  const rows = buildRows(session.lines, products, showAll, entered).filter(
     (row) => !showAll || matches(row, search),
   )
   const offList = session.lines.map((l) => ({
@@ -209,11 +241,22 @@ export default function CloseForm({ session, onDone }: Props) {
     unit: l.unit,
   }))
 
+  const discardDraft = () => {
+    stored.discard()
+    reset(toValues(session))
+    setShowAll(false)
+    setSearch('')
+    setRestored(false)
+  }
+
   const onSubmit = async (values: FormValues) => {
+    // A restored draft may hold a product that has since been removed or is no longer tracked.
+    const known = knownProducts(session, products)
     const input: CloseSessionRequest = {
       lines: Object.entries(values.rows)
         .filter(([, v]) => (v?.sold ?? null) !== null || (v?.counted ?? null) !== null)
-        .map(([key, v]) => ({ productId: productIdOfKey(key), sold: v.sold ?? 0, counted: v.counted ?? null })),
+        .map(([key, v]) => ({ productId: productIdOfKey(key), sold: v.sold ?? 0, counted: v.counted ?? null }))
+        .filter((line) => known.has(line.productId)),
       waste: values.waste.map((w) => ({
         productId: w.productId!,
         quantity: w.quantity!,
@@ -233,6 +276,7 @@ export default function CloseForm({ session, onDone }: Props) {
       void invalidateStock()
       return
     }
+    stored.finish()
     toast.success(correcting ? 'Đã lưu sửa kết ca' : 'Đã kết ca')
     onDone()
   }
@@ -254,6 +298,15 @@ export default function CloseForm({ session, onDone }: Props) {
           <TriangleAlert className="size-4 shrink-0" />
           Còn {batches.data!.totalCount} mẻ bánh chờ duyệt. Duyệt hết trước khi kết ca.
         </p>
+      )}
+
+      {restored && (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+          Đã khôi phục số đang nhập dở
+          <Button type="button" variant="outline" size="sm" disabled={save.isPending} onClick={discardDraft}>
+            Bỏ bản nháp
+          </Button>
+        </div>
       )}
 
       <Label className="font-normal">
@@ -357,7 +410,12 @@ export default function CloseForm({ session, onDone }: Props) {
       </section>
 
       <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-        <Button type="button" variant="outline" disabled={save.isPending} onClick={onDone}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={save.isPending}
+          onClick={() => (isDirty || stored.hasDraft() ? setLeaving(true) : onDone())}
+        >
           Hủy
         </Button>
         <Button type="submit" disabled={save.isPending}>
@@ -365,6 +423,18 @@ export default function CloseForm({ session, onDone }: Props) {
           {correcting ? 'Lưu sửa kết ca' : 'Kết ca'}
         </Button>
       </div>
+
+      <ConfirmDialog
+        open={leaving}
+        onOpenChange={setLeaving}
+        title="Bỏ các số đã nhập?"
+        confirmLabel="Bỏ"
+        destructive
+        onConfirm={async () => {
+          stored.finish()
+          onDone()
+        }}
+      />
     </form>
   )
 }

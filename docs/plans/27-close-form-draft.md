@@ -42,3 +42,39 @@ everything typed is lost.
 - Implementation notes added here.
 
 ## Implementation notes
+
+**Built as planned** (2026-12-25).
+
+**Files:** `src/features/stock/shift/{closeDraft.ts,useCloseDraft.ts}` (new), `CloseForm.tsx`, `ShiftPage.tsx`,
+`docs/spec.md` (row 27).
+
+**Differences and choices**
+
+- The debounced save is in its own hook, `useCloseDraft`. It also writes a pending change when the form unmounts or on
+  `pagehide`, so leaving or reloading within 500 ms loses nothing.
+- Once a draft exists it is saved on every change, dirty or not: editing a restored value back to what it was would
+  otherwise leave the older number in the draft.
+- `CloseForm` now renders the fields only once the tracked products are loaded (needed to drop unknown waste rows). A
+  failed products refetch no longer replaces a form that is already open.
+- Sold and counted values of a product that is neither tracked nor in the session's lines stay in the draft but are not
+  sent: the form cannot show them, and the API would refuse the whole close.
+- The draft's mode (close or correct) is fixed when the form opens, because a successful close turns the session to
+  Closed while the form is still on screen.
+- `clearOthers` runs only on an answer fetched after the screen mounted, not on a cached one.
+- A correction draft's key carries the session's `closedAt` (`:correct@{closedAt}`), which the backend sets on every save
+  of the close: if the close was corrected on another device meanwhile, the older draft is not restored (and is removed),
+  so it cannot overwrite the newer numbers. (Review fix.)
+
+**Verified** (`pnpm lint`, `pnpm build`; local courses API, stock API and BFF, throwaway database `cheflan_fe27`, dropped
+afterwards; headless Chrome at 375 px, as a seller)
+
+- Leaving through the menu and reloading right after typing: values, waste row and notice restored.
+- "Bỏ bản nháp" resets and removes the entry. "Hủy" asks when dirty or restored, keeps the form on cancel, removes the
+  draft on confirm; an untouched form leaves directly and writes nothing.
+- "Hiện tất cả sản phẩm" and a value for a product outside the lines are restored; a waste row of an unknown product is
+  dropped; unparsable and other-version entries are removed.
+- A successful close and a successful correction leave no draft; the correction has its own `:correct` entry.
+- Sign-out keeps the draft; taking over the next shift removes the old session's one.
+- With `localStorage` throwing on every call the form still works.
+
+**Not verified**: a real phone (only an emulated viewport), private mode in a real browser.

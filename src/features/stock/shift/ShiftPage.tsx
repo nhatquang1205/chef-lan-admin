@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Pencil } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import PageHeader from '@/components/PageHeader'
 import { ErrorState, LoadingState } from '@/components/states'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { getCurrentSession } from '@/lib/api/stock'
 import type { SessionResponse } from '@/lib/api/types'
 import { formatDay, formatShopTime } from '@/lib/stockTime'
 import SessionLines from '../SessionLines'
+import { clearOthers } from './closeDraft'
 import CloseForm from './CloseForm'
 import FirstShift from './FirstShift'
 import PendingBatches from './PendingBatches'
@@ -60,6 +61,13 @@ function SessionView({ session }: { session: SessionResponse }) {
 
 export default function ShiftPage() {
   const current = useQuery({ queryKey: ['stock', 'current'], queryFn: getCurrentSession, ...SHIFT_REFRESH })
+
+  // Only from an answer fetched now: a cached one could name an older session than the draft's.
+  const fresh = current.isFetchedAfterMount && !current.isError
+  const sessionId = current.data?.session?.id
+  useEffect(() => {
+    if (fresh) clearOthers(sessionId)
+  }, [fresh, sessionId])
 
   return (
     <>
