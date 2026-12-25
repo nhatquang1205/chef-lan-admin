@@ -440,3 +440,66 @@ export interface CreateStaffOrderRequest {
   orderDiscountReason?: string
   note: string
 }
+
+export type StaffRole = 'Admin' | 'Staff'
+
+export interface PermissionResponse {
+  code: string
+  name: string
+  group: string
+  sort: number
+}
+
+export interface StaffGroupRequest {
+  name: string
+  description: string | null
+  permissionCodes: string[]
+}
+
+export interface StaffGroupResponse {
+  id: number
+  name: string
+  description?: string | null
+  permissionCodes: string[]
+}
+
+export interface StaffGroupSummary {
+  id: number
+  name: string
+}
+
+export interface StaffAdminResponse {
+  id: number
+  email: string
+  displayName: string
+  jobTitle?: string | null
+  role: StaffRole
+  isActive: boolean
+  mustChangePassword: boolean
+  lastLoginAt?: string | null
+  groups: StaffGroupSummary[]
+}
+
+export interface StaffListParams {
+  q?: string
+  isActive?: boolean
+  groupId?: number
+  page?: number
+  pageSize?: number
+}
+
+export interface CreateStaffRequest {
+  email: string
+  displayName: string
+  jobTitle: string | null
+  role: StaffRole
+  groupIds: number[]
+}
+
+export interface UpdateStaffRequest {
+  displayName: string
+  jobTitle: string | null
+  role: StaffRole
+  groupIds: number[]
+  isActive: boolean
+}

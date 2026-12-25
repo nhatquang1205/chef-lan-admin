@@ -94,3 +94,27 @@ Error codes to translate in `src/lib/api/errors.ts`:
 - Implementation notes added here.
 
 ## Implementation notes
+
+Done as planned.
+
+**Files**: new `src/lib/api/staff.ts` and `src/features/staff/` (`StaffPage`, `StaffTab`, `StaffDialog`, `GroupsTab`,
+`GroupDialog`); changed `src/lib/api/types.ts`, `src/lib/api/errors.ts`, `src/components/navItems.ts`, `src/App.tsx`,
+`docs/spec.md`.
+
+**Differences from the plan**
+- `errors.ts` also translates `identity.user_not_found` and `identity.group_not_found` (deleted by someone else), so
+  no English message shows.
+- A section's "chọn tất cả" checkbox is ticked only when every permission in it is ticked (no half-ticked state).
+- `docs/spec.md`: also removed the two lines saying staff management was not in scope.
+
+**Verified**: `pnpm lint`, `pnpm build`. A scripted run (headless Chrome through `playwright-core` installed outside the
+repo) against a courses API and BFF built from backend commit `05d07c6`, on ports 5159/5160, app on 5174, local
+database: every "Done when" item, the tab in the URL, duplicate email and group name messages, and no console errors,
+at 1280 px; at 375 px no page overflow on the list, both tabs and both dialogs (the tables scroll sideways inside their
+card, as the other lists do). The login rate limit was raised for that API process only.
+- The local seeded Admin still has `mustChangePassword`, so its password was left alone: the run used a new
+  Admin-role test account. The test `@example.com` accounts stay in the local database, deactivated (there is no
+  delete); the test groups were deleted.
+- The seller "has only the menu items its permissions allow" shows as an empty menu: stock screens do not exist yet.
+
+**Not checked**: a real phone or a browser other than Chrome.

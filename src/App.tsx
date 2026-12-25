@@ -17,6 +17,7 @@ import CreateOrderPage from '@/features/orders/CreateOrderPage'
 import OrdersPage from '@/features/orders/OrdersPage'
 import LessonCreatePage from '@/features/lessons/LessonCreatePage'
 import LessonPage from '@/features/lessons/LessonPage'
+import StaffPage from '@/features/staff/StaffPage'
 
 export default function App() {
   return (
@@ -42,6 +43,9 @@ export default function App() {
           <Route element={<RequirePermission code="orders.manage" />}>
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/new" element={<CreateOrderPage />} />
+          </Route>
+          <Route element={<RequirePermission code="staff.manage" />}>
+            <Route path="/staff" element={<StaffPage />} />
           </Route>
           <Route path="/change-password" element={<ChangePasswordPage />} />
         </Route>

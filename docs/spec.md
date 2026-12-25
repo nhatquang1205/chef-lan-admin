@@ -4,7 +4,7 @@
 
 Chef Lan's staff currently manage course content with Postman against the backend (`../chef-lan`). This app
 replaces that for **courses, lessons and lesson videos** (plans 01–09), then **categories, customers, invitations and
-access grants** (plans 10–14). Staff management is not in scope yet.
+access grants** (plans 10–14). Staff accounts and permission groups came in plan 25.
 
 ## Decisions
 
@@ -78,6 +78,14 @@ Enums are strings. Money is integer VND.
 - `POST /` `{ customerId, items[{ courseId, unitPriceVnd? }], orderDiscountVnd?, orderDiscountReason?, note }` → 201 `AdminOrderResponse` (paid, access granted; now also `discountVnd`, `discountReason`, and items carry `discountReason`). Errors: 409 `order.already_owned`, 400 `order.total_not_positive`, `order.discount_too_large`, `order.price_out_of_range`, 409 `enrollment.already_active` on a race.
 - `POST /{id}/mark-paid` `{ reason }` → order (grants access; 409 `order.already_paid`) · `POST /{id}/cancel` → order (409 `order.not_pending`)
 
+**Staff and groups** (`staff.manage`)
+- `GET /api/v1/admins/permissions` → `[{ code, name, group, sort }]`
+- `GET /api/v1/admins/staff-groups` → `[{ id, name, description?, permissionCodes[] }]` · `POST` / `PUT /{id}` `{ name, description, permissionCodes[] }` · `DELETE /{id}` (204)
+- `GET /api/v1/admins/staff?q=&isActive=&groupId=&page=&pageSize=` → `PagedResult<StaffAdminResponse { id, email, displayName, jobTitle?, role: "Admin"|"Staff", isActive, mustChangePassword, lastLoginAt?, groups[{ id, name }] }>`
+- `POST /api/v1/admins/staff` `{ email, displayName, jobTitle, role, groupIds[] }` (the backend sets its default temporary password) → 201 · `PUT /{id}` `{ displayName, jobTitle, role, groupIds[], isActive }` (all fields; email cannot change)
+- `POST /api/v1/admins/staff/{id}/reset-password` `{}` → 204
+- Errors: `identity.email_taken`, `group_name_taken`, `unknown_group`, `unknown_permission`, `admin_only`, `cannot_change_self`, `default_password_not_set`, `user_not_found`, `group_not_found`.
+
 **Errors**: `ProblemDetails { title, status, detail?, code? , errors? }`; validation 400 has
 `errors: { "PriceVnd": ["..."] }` (PascalCase keys). 409 also comes from concurrent edits.
 
@@ -111,7 +119,7 @@ Implement in order; each plan leaves the app building and usable.
 | 22 | [Customer province, required email, CSV import](plans/22-customer-province-csv.md) — needs backend customer-profile B1 | done |
 | 23 | [Grant dialog: load more and select several at once](plans/23-grant-dialog-multi-select.md) | done |
 | 24 | [Sign in through the BFF, menu and routes by permission](plans/24-bff-login-permissions.md) — needs backend stock plans 1, 2; deploy with stock plan 5 | done |
-| 25 | [Staff accounts and permission groups](plans/25-staff-and-groups.md) — needs backend stock plans 1, 6 | todo |
+| 25 | [Staff accounts and permission groups](plans/25-staff-and-groups.md) — needs backend stock plans 1, 6 | done |
 
 Plans 12–14 depend on backend work in `../chef-lan/docs/customer-invitations/` (B1 email, B2 customers API, B3
 invitations). 10 and 11 need no backend change and can be done first.
@@ -123,4 +131,4 @@ switches `current`; nginx config and the one-time setup are in `deploy/`. The bu
 
 ## Later (not planned yet)
 
-- Staff management.
+- Nothing listed.
