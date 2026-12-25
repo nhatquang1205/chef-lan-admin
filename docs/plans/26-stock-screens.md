@@ -162,3 +162,47 @@ Check what code the 409 from `ConflictException` actually carries in the backend
 - Implementation notes added here.
 
 ## Implementation notes
+
+**Built as planned** (2026-12-25).
+
+**Files**
+
+- Shared: `src/lib/api/{stock.ts,types.ts,errors.ts}`, `src/lib/{stockTime.ts,format.ts}`,
+  `src/components/{ProductPicker,QuantityInput}.tsx`, `navItems.ts`, `App.tsx`.
+- `src/features/stock/`: `DataList` (cards on a phone, table from `md`), `SessionLines`, `ProductCell`, `Difference`;
+  `batches/`, `shift/` (`ShiftPage`, `FirstShift`, `PendingBatches`, `CloseForm`, `TakeOverCard`), `reports/`,
+  `catalog/`.
+- `docs/spec.md`: row 26 and the stock API reference.
+
+**Differences and choices**
+
+- The backend's `ConflictException` 409 has **no `code`**, so there is no `conflict` entry: the existing 409 fallback
+  in `messageFor` shows "Dữ liệu vừa được người khác thay đổi. Vui lòng tải lại trang.", slightly different from the
+  wording in the table above.
+- `stock.count_missing` codes are parsed from the problem `detail` (they are nowhere else).
+- Reports are also laid out for a phone (cards), not only tables.
+- Each shift form has a search box only while every product is listed; the first take-over always lists every product.
+- With "Hiện tất cả sản phẩm" off again, products that already have a typed value stay listed.
+- When no shift can follow the closed one today, the take-over card says so instead of showing the form.
+- The close form warns about waiting batches only on the first close (a correction is not refused for them).
+- `useUnsavedChangesPrompt` covers reload and closing the tab only, like on the other forms: an in-app menu click or
+  "Hủy" leaves the close form and drops what was typed.
+- The waiting-batch list shows at most 100.
+
+**Verified** (local courses API, stock API and BFF, throwaway database `cheflan_fe26`, dropped afterwards; headless
+Chrome)
+
+- `pnpm lint`, `pnpm build`.
+- 1280 px, catalog through its screens: create, edit, delete, filters and search; 409 code taken, category in use,
+  overlapping shift; end before start.
+- 375 px, baker: only "Mẻ bánh" in the menu, other stock routes forbidden; enter, edit, delete a batch; the untracked
+  product is not in the picker.
+- 375 px, seller: first take-over with starting counts; approve as is and with another number; close refused while a
+  batch waits; missing required counts caught before sending; close with waste; correct once; take over with one
+  different count. A new batch appears within 30 s; a half-filled close form survives the refetch and a reload asks
+  first.
+- Product switched off with stock: still listed and required at close, offered for waste, gone from the baker's picker.
+- Reports at 1280 px and 375 px: current stock Open and Closed, summary, differences (all three types, type filter),
+  session list and detail, presets and an invalid range. No horizontal overflow on any screen captured.
+
+**Not verified**: a real phone (only an emulated 375 px viewport), and nothing against a deployed environment.

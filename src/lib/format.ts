@@ -1,11 +1,15 @@
 import type {
   CourseLevel,
   CourseStatus,
+  BatchStatus,
   CustomerStatus,
+  DifferenceType,
   EnrollmentStatus,
   OrderPaymentMethod,
   OrderStatus,
+  SessionStatus,
   VideoProvider,
+  WasteReason,
 } from '@/lib/api/types'
 
 const vndFormat = new Intl.NumberFormat('vi-VN')
@@ -115,4 +119,27 @@ export const ORDER_METHOD_LABEL: Record<OrderPaymentMethod, string> = {
   BankTransfer: 'Chuyển khoản',
   ContactChef: 'Liên hệ Chef Lan',
   StaffCreated: 'Admin tạo',
+}
+
+export const SESSION_STATUS_LABEL: Record<SessionStatus, string> = {
+  Open: 'Đang mở',
+  Closed: 'Đã kết ca',
+  Locked: 'Đã bàn giao',
+}
+
+export const BATCH_STATUS_LABEL: Record<BatchStatus, string> = {
+  Pending: 'Chờ duyệt',
+  Approved: 'Đã duyệt',
+}
+
+export const WASTE_REASON_LABEL: Record<WasteReason, string> = {
+  Expired: 'Hết hạn',
+  Damaged: 'Hỏng',
+  Other: 'Khác',
+}
+
+export const DIFFERENCE_TYPE_LABEL: Record<DifferenceType, string> = {
+  Count: 'Lệch kiểm đếm',
+  Batch: 'Lệch mẻ bánh',
+  Handover: 'Lệch bàn giao',
 }

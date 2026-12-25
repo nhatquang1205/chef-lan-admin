@@ -503,3 +503,200 @@ export interface UpdateStaffRequest {
   groupIds: number[]
   isActive: boolean
 }
+
+export interface ProductCategoryResponse {
+  id: number
+  name: string
+  sortOrder: number
+  productCount: number
+}
+
+export interface ProductCategoryRequest {
+  name: string
+  sortOrder: number
+}
+
+export interface ProductResponse {
+  id: number
+  code: string
+  name: string
+  unit: string
+  category?: { id: number; name: string } | null
+  salePriceVnd: number
+  shelfLifeDays?: number | null
+  trackStock: boolean
+}
+
+export interface ProductRequest {
+  code: string | null
+  name: string
+  unit: string
+  categoryId: number | null
+  salePriceVnd: number
+  shelfLifeDays: number | null
+  trackStock: boolean
+}
+
+export interface ProductListParams {
+  q?: string
+  categoryId?: number
+  trackStock?: boolean
+}
+
+export interface ShiftResponse {
+  id: number
+  name: string
+  startTime: string
+  endTime: string
+}
+
+export interface ShiftRequest {
+  name: string
+  startTime: string
+  endTime: string
+}
+
+export type BatchStatus = 'Pending' | 'Approved'
+export type SessionStatus = 'Open' | 'Closed' | 'Locked'
+export type WasteReason = 'Expired' | 'Damaged' | 'Other'
+export type DifferenceType = 'Count' | 'Batch' | 'Handover'
+
+export interface BatchResponse {
+  id: number
+  productId: number
+  productCode: string
+  productName: string
+  unit: string
+  quantity: number
+  note?: string | null
+  status: BatchStatus
+  sessionId?: number | null
+  approvedQuantity?: number | null
+  approvedAt?: string | null
+  approvedByName?: string | null
+  enteredByUserId: number
+  enteredByName: string
+  enteredAt: string
+}
+
+export interface BatchRequest {
+  productId: number
+  quantity: number
+  note: string | null
+}
+
+export interface BatchListParams {
+  status?: BatchStatus
+  mine?: boolean
+  page?: number
+  pageSize?: number
+}
+
+export interface SessionLineResponse {
+  productId: number
+  productCode: string
+  productName: string
+  unit: string
+  opening: number
+  produced: number
+  sold: number
+  waste: number
+  expected: number
+  counted?: number | null
+  handoverCounted?: number | null
+  finalCounted?: number | null
+  variance?: number | null
+}
+
+export interface WasteEntryResponse {
+  id: number
+  productId: number
+  productCode: string
+  productName: string
+  unit: string
+  quantity: number
+  reason: WasteReason
+  note?: string | null
+}
+
+export interface SessionResponse {
+  id: number
+  businessDate: string
+  shiftId: number
+  shiftName: string
+  shiftStartTime: string
+  shiftEndTime: string
+  status: SessionStatus
+  previousSessionId?: number | null
+  openedAt: string
+  openedByName: string
+  closedAt?: string | null
+  closedByName?: string | null
+  lockedAt?: string | null
+  lockedByName?: string | null
+  lines: SessionLineResponse[]
+  batches: BatchResponse[]
+  waste: WasteEntryResponse[]
+}
+
+export interface SessionSummaryResponse {
+  id: number
+  businessDate: string
+  shiftName: string
+  status: SessionStatus
+  openedByName: string
+  closedByName?: string | null
+  lockedByName?: string | null
+  varianceLineCount: number
+}
+
+export interface TakeOverRequest {
+  shiftId: number
+  counts: { productId: number; quantity: number }[]
+}
+
+export interface CloseSessionRequest {
+  lines: { productId: number; sold: number; counted: number | null }[]
+  waste: { productId: number; quantity: number; reason: WasteReason; note: string | null }[]
+}
+
+export interface SummaryReportResponse {
+  from: string
+  to: string
+  sessionCount: number
+  items: {
+    productId: number
+    productCode: string
+    productName: string
+    unit: string
+    produced: number
+    sold: number
+    waste: number
+    variance: number
+  }[]
+}
+
+export interface DifferenceResponse {
+  type: DifferenceType
+  businessDate: string
+  sessionId: number
+  shiftName: string
+  productId: number
+  productCode: string
+  productName: string
+  unit: string
+  entered: number
+  actual: number
+  difference: number
+  enteredByName: string
+  approvedByName?: string | null
+  note?: string | null
+}
+
+export interface CurrentStockResponse {
+  basis: 'Open' | 'Closed' | 'None'
+  sessionId?: number | null
+  businessDate?: string | null
+  shiftName?: string | null
+  items: { productId: number; productCode: string; productName: string; unit: string; quantity: number }[]
+}

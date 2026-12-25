@@ -4,7 +4,7 @@
 
 Chef Lan's staff currently manage course content with Postman against the backend (`../chef-lan`). This app
 replaces that for **courses, lessons and lesson videos** (plans 01–09), then **categories, customers, invitations and
-access grants** (plans 10–14). Staff accounts and permission groups came in plan 25.
+access grants** (plans 10–14). Staff accounts and permission groups came in plan 25, the bakery stock screens in plan 26.
 
 ## Decisions
 
@@ -86,6 +86,14 @@ Enums are strings. Money is integer VND.
 - `POST /api/v1/admins/staff/{id}/reset-password` `{}` → 204
 - Errors: `identity.email_taken`, `group_name_taken`, `unknown_group`, `unknown_permission`, `admin_only`, `cannot_change_self`, `default_password_not_set`, `user_not_found`, `group_not_found`.
 
+**Stock** (`/api/v1/stock/`, plan 26; full shapes in `../chef-lan/docs/stock/plans/03`, `04`, `07`)
+- `GET products?q=&categoryId=&trackStock=` · `GET products/units` · `POST` / `PUT products/{id}` `{ code?, name, unit, categoryId?, salePriceVnd, shelfLifeDays?, trackStock }` · `DELETE`
+- `GET` / `POST product-categories`, `PUT` / `DELETE product-categories/{id}` `{ name, sortOrder }` · the same for `shifts` `{ name, startTime, endTime }` ("HH:mm")
+- `GET batches?status=&mine=&page=&pageSize=` · `POST` / `PUT batches/{id}` `{ productId, quantity, note? }` · `DELETE` · `POST batches/{id}/approve` `{ quantity? }`
+- `GET sessions/current` → `{ session }` · `POST sessions` `{ shiftId, counts }` · `PUT sessions/{id}/close` `{ lines, waste }` · `GET sessions?from=&to=` · `GET sessions/{id}`
+- `GET reports/summary?from=&to=` · `reports/differences?from=&to=&type=` · `reports/current-stock`
+- Errors: `stock.*` codes (see `src/lib/api/errors.ts`); a concurrent save is 409 without a `code`.
+
 **Errors**: `ProblemDetails { title, status, detail?, code? , errors? }`; validation 400 has
 `errors: { "PriceVnd": ["..."] }` (PascalCase keys). 409 also comes from concurrent edits.
 
@@ -120,7 +128,7 @@ Implement in order; each plan leaves the app building and usable.
 | 23 | [Grant dialog: load more and select several at once](plans/23-grant-dialog-multi-select.md) | done |
 | 24 | [Sign in through the BFF, menu and routes by permission](plans/24-bff-login-permissions.md) — needs backend stock plans 1, 2; deploy with stock plan 5 | done |
 | 25 | [Staff accounts and permission groups](plans/25-staff-and-groups.md) — needs backend stock plans 1, 6 | done |
-| 26 | [Stock screens: batches, shift, reports, catalog](plans/26-stock-screens.md) — needs backend stock plans 4, 7 | todo |
+| 26 | [Stock screens: batches, shift, reports, catalog](plans/26-stock-screens.md) — needs backend stock plans 4, 7 | done |
 
 Plans 12–14 depend on backend work in `../chef-lan/docs/customer-invitations/` (B1 email, B2 customers API, B3
 invitations). 10 and 11 need no backend change and can be done first.

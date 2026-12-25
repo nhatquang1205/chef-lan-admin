@@ -63,14 +63,45 @@ const MESSAGES: Record<string, string> = {
   'upload.storage_failed': 'Không lưu được ảnh. Vui lòng thử lại.',
   'upload.video_host_not_configured': 'Máy chủ chưa cấu hình Bunny.',
   'upload.video_host_failed': 'Tải video lên thất bại. Vui lòng thử lại.',
+  'stock.product_code_taken': 'Mã sản phẩm đã được dùng.',
+  'stock.category_name_taken': 'Đã có danh mục tên này.',
+  'stock.category_in_use': 'Danh mục còn sản phẩm. Hãy chuyển sản phẩm sang danh mục khác trước.',
+  'stock.unknown_category': 'Danh mục không tồn tại (có thể vừa bị xoá).',
+  'stock.shift_name_taken': 'Đã có ca tên này.',
+  'stock.shift_overlap': 'Giờ của ca này trùng với một ca khác.',
+  'stock.unknown_product': 'Sản phẩm không tồn tại (có thể vừa bị xoá). Tải lại trang.',
+  'stock.product_not_tracked': 'Sản phẩm này không quản lý số lượng tồn.',
+  'stock.unknown_shift': 'Ca không tồn tại (có thể vừa bị xoá).',
+  'stock.batch_not_pending': 'Mẻ này đã được duyệt, không sửa được nữa.',
+  'stock.batch_not_yours': 'Bạn chỉ sửa được mẻ do mình nhập.',
+  'stock.no_open_session': 'Chưa có ca nào đang mở. Người bán cần nhận ca trước khi duyệt.',
+  'stock.batches_pending': 'Còn mẻ bánh chờ duyệt. Duyệt hết trước khi kết ca.',
+  'stock.count_missing': 'Còn sản phẩm chưa đếm.',
+  'stock.session_locked': 'Ca này đã được nhận bàn giao, không sửa được nữa.',
+  'stock.session_still_open': 'Ca trước chưa kết ca.',
+  'stock.shift_order': 'Ca này không thể mở: phải sau ca gần nhất (cùng ngày, giờ bắt đầu muộn hơn) và chưa mở trong hôm nay.',
+  'stock.batch_not_found': 'Không tìm thấy dữ liệu. Tải lại trang.',
+  'stock.session_not_found': 'Không tìm thấy dữ liệu. Tải lại trang.',
+  'stock.product_not_found': 'Không tìm thấy dữ liệu. Tải lại trang.',
+  'stock.category_not_found': 'Không tìm thấy dữ liệu. Tải lại trang.',
+  'stock.shift_not_found': 'Không tìm thấy dữ liệu. Tải lại trang.',
 }
 
 const FALLBACK = 'Đã có lỗi xảy ra. Vui lòng thử lại.'
+
+// The only place the product codes are: "Count these products: A, B."
+export function missingCountCodes(error: unknown): string[] {
+  if (!(error instanceof ApiError) || error.code !== 'stock.count_missing') return []
+  const list = /:\s*(.+?)\.?$/.exec(error.problem.detail ?? '')?.[1]
+  return list ? list.split(', ') : []
+}
 
 export function messageFor(error: unknown): string {
   if (!(error instanceof ApiError)) return FALLBACK
   if (error.status === 0) return 'Không kết nối được máy chủ.'
   if (error.status === 429) return 'Thử quá nhiều lần, vui lòng đợi một phút.'
+  const missing = missingCountCodes(error)
+  if (missing.length > 0) return `Còn sản phẩm chưa đếm: ${missing.join(', ')}.`
   if (error.code && MESSAGES[error.code]) return MESSAGES[error.code]
   if (error.status === 403) return 'Bạn không có quyền thực hiện thao tác này.'
   if (error.status === 409) return 'Dữ liệu vừa được người khác thay đổi. Vui lòng tải lại trang.'

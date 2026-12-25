@@ -18,6 +18,11 @@ import OrdersPage from '@/features/orders/OrdersPage'
 import LessonCreatePage from '@/features/lessons/LessonCreatePage'
 import LessonPage from '@/features/lessons/LessonPage'
 import StaffPage from '@/features/staff/StaffPage'
+import BatchesPage from '@/features/stock/batches/BatchesPage'
+import CatalogPage from '@/features/stock/catalog/CatalogPage'
+import ReportsPage from '@/features/stock/reports/ReportsPage'
+import SessionDetailPage from '@/features/stock/reports/SessionDetailPage'
+import ShiftPage from '@/features/stock/shift/ShiftPage'
 
 export default function App() {
   return (
@@ -43,6 +48,19 @@ export default function App() {
           <Route element={<RequirePermission code="orders.manage" />}>
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/new" element={<CreateOrderPage />} />
+          </Route>
+          <Route element={<RequirePermission code="stock.production.write" />}>
+            <Route path="/stock/batches" element={<BatchesPage />} />
+          </Route>
+          <Route element={<RequirePermission code="stock.shift.operate" />}>
+            <Route path="/stock/shift" element={<ShiftPage />} />
+          </Route>
+          <Route element={<RequirePermission code="stock.reports.read" />}>
+            <Route path="/stock/reports" element={<ReportsPage />} />
+            <Route path="/stock/reports/sessions/:id" element={<SessionDetailPage />} />
+          </Route>
+          <Route element={<RequirePermission code="stock.catalog.manage" />}>
+            <Route path="/stock/catalog" element={<CatalogPage />} />
           </Route>
           <Route element={<RequirePermission code="staff.manage" />}>
             <Route path="/staff" element={<StaffPage />} />
