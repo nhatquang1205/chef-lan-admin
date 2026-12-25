@@ -10,7 +10,7 @@ over, approve batches and close their shift, managers read the reports and keep 
 |---|---|
 | Menu | Four items, each with its own permission: **Mẻ bánh** `/stock/batches` (`stock.production.write`), **Ca bán hàng** `/stock/shift` (`stock.shift.operate`), **Báo cáo kho** `/stock/reports` (`stock.reports.read`), **Sản phẩm kho** `/stock/catalog` (`stock.catalog.manage`, tabs Sản phẩm / Danh mục / Ca làm). Placed after Đơn hàng, before Nhân viên. A baker sees only Mẻ bánh |
 | Close form | Lists by default only products **with a quantity** (opening stock or approved batches in this session, i.e. the session's lines); a checkbox **"Hiện tất cả sản phẩm"** shows every tracked product, grouped by category, with a search box |
-| Tracked products | Every stock form loads products with `trackStock=true` only (backend plan 7). The catalog shows and edits the switch "Quản lý số lượng tồn" |
+| Tracked products | Every stock form loads products with `trackStock=true` only (backend plan 7). The catalog shows and edits the switch "Quản lý số lượng tồn". **Exception:** a product switched off while it still has stock stays in the session's lines and must be counted until it reaches 0, so the close and handover forms always show the session's lines (whatever their product's flag), and the waste product picker offers them too |
 | Refresh | The shift screen refetches every **30 seconds** while it is open, and on window focus |
 | Reports | Open on the **last 7 days** (shop time, UTC+7); presets Hôm nay / 7 ngày / 30 ngày / Tháng này, plus a custom range |
 
