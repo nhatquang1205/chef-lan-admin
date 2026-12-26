@@ -1,37 +1,19 @@
-import { useSearchParams } from 'react-router'
+import { Navigate, useSearchParams } from 'react-router'
 import PageHeader from '@/components/PageHeader'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import CategoriesTab from './CategoriesTab'
 import ProductsTab from './ProductsTab'
-import ShiftsTab from './ShiftsTab'
 
-const TABS = [
-  { value: 'products', label: 'Sản phẩm', Content: ProductsTab },
-  { value: 'categories', label: 'Danh mục', Content: CategoriesTab },
-  { value: 'shifts', label: 'Ca làm', Content: ShiftsTab },
-]
+// Categories and shifts used to be tabs of this page; old links still carry `?tab=`.
+const MOVED_TABS: Record<string, string> = { categories: '/stock/categories', shifts: '/stock/shifts' }
 
 export default function CatalogPage() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const tab = TABS.find((t) => t.value === searchParams.get('tab'))?.value ?? 'products'
+  const [searchParams] = useSearchParams()
+  const movedTo = MOVED_TABS[searchParams.get('tab') ?? '']
+  if (movedTo) return <Navigate to={movedTo} replace />
 
   return (
     <>
-      <PageHeader title="Sản phẩm kho" />
-      <Tabs value={tab} onValueChange={(next) => setSearchParams({ tab: next }, { replace: true })}>
-        <TabsList>
-          {TABS.map((t) => (
-            <TabsTrigger key={t.value} value={t.value}>
-              {t.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {TABS.map(({ value, Content }) => (
-          <TabsContent key={value} value={value} className="min-w-0 pt-2">
-            <Content />
-          </TabsContent>
-        ))}
-      </Tabs>
+      <PageHeader title="Sản phẩm" />
+      <ProductsTab />
     </>
   )
 }

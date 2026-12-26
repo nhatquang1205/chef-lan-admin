@@ -125,7 +125,7 @@ export default function KiotVietSalesPage() {
 
   return (
     <>
-      <PageHeader title="Bán hàng KiotViet" />
+      <PageHeader title="Dữ liệu KiotViet" />
       <div className="flex flex-col gap-3">
         {sales.data && <SyncStatus sync={sales.data.sync} />}
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">

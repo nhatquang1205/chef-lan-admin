@@ -138,6 +138,7 @@ Implement in order; each plan leaves the app building and usable.
 | 30 | [KiotViet sales screen and the KiotViet number on the close form](plans/30-kiotviet-sales.md) — needs backend stock plan 10 | done |
 | 31 | [Fractional stock quantities, shown as 1,000,000.5](plans/31-fractional-quantities.md) — needs backend stock plan 11 | done |
 | 32 | [KiotViet sales: time span and category filters](plans/32-kiotviet-time-category-filters.md) — needs backend stock plan 12 | done |
+| 33 | [Two-level left menu: Khoá học, Nhà hàng, Quản lí chung](plans/33-grouped-menu.md) | done |
 
 Plans 12–14 depend on backend work in `../chef-lan/docs/customer-invitations/` (B1 email, B2 customers API, B3
 invitations). 10 and 11 need no backend change and can be done first.

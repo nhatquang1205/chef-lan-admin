@@ -145,7 +145,7 @@ export default function ProductImportPage() {
       <PageHeader
         title="Nhập sản phẩm từ KiotViet"
         description="Xem trước rồi mới lưu: chọn file chưa thay đổi gì trong danh mục."
-        breadcrumb={[{ label: 'Sản phẩm kho', to: '/stock/catalog' }, { label: 'Nhập từ KiotViet' }]}
+        breadcrumb={[{ label: 'Sản phẩm', to: '/stock/catalog' }, { label: 'Nhập từ KiotViet' }]}
       />
 
       <div className="flex flex-col gap-4">

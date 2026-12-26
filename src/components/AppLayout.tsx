@@ -1,7 +1,7 @@
 import { ChevronDown, KeyRound, LogOut, Menu } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
-import { NAV_ITEMS } from '@/components/navItems'
+import { NAV_GROUPS } from '@/components/navItems'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,23 +17,33 @@ import { cn } from '@/lib/utils'
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { can } = useAuth()
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => can(item.permission)),
+  })).filter((group) => group.items.length > 0)
+
   return (
-    <nav className="flex flex-col gap-1">
-      {NAV_ITEMS.filter((item) => can(item.permission)).map(({ to, label, icon: Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            cn(
-              'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground',
-              isActive && 'bg-muted text-foreground',
-            )
-          }
-        >
-          <Icon className="size-4" />
-          {label}
-        </NavLink>
+    <nav className="flex flex-col gap-4">
+      {groups.map((group) => (
+        <div key={group.title} role="group" aria-label={group.title} className="flex flex-col gap-1">
+          <div className="px-3 text-xs font-medium text-muted-foreground/70">{group.title}</div>
+          {group.items.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              onClick={onNavigate}
+              className={({ isActive }) =>
+                cn(
+                  'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground',
+                  isActive && 'bg-muted text-foreground',
+                )
+              }
+            >
+              <Icon className="size-4" />
+              {label}
+            </NavLink>
+          ))}
+        </div>
       ))}
     </nav>
   )
@@ -90,7 +100,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-svh md:grid md:grid-cols-[14rem_1fr]">
       <aside className="hidden border-r bg-card md:block">
-        <div className="sticky top-0 flex flex-col gap-6 p-4">
+        <div className="sticky top-0 flex max-h-svh flex-col gap-6 overflow-y-auto p-4">
           <Brand />
           <NavLinks />
         </div>
@@ -112,7 +122,7 @@ export default function AppLayout() {
                   </SheetTitle>
                   <SheetDescription className="sr-only">Menu điều hướng</SheetDescription>
                 </SheetHeader>
-                <div className="px-4">
+                <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
                   <NavLinks onNavigate={() => setMenuOpen(false)} />
                 </div>
               </SheetContent>

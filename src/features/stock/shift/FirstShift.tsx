@@ -30,7 +30,7 @@ export default function FirstShift() {
   if (shifts.isError) return <ErrorState error={shifts.error} onRetry={() => void shifts.refetch()} />
   if (products.isError) return <ErrorState error={products.error} onRetry={() => void products.refetch()} />
   if (shifts.data.length === 0) {
-    return <EmptyState title="Chưa có ca làm nào" description="Người quản lý cần tạo ca trong mục Sản phẩm kho." />
+    return <EmptyState title="Chưa có ca làm nào" description="Người quản lý cần tạo ca trong mục Ca làm." />
   }
 
   const fallback = defaultShift(shifts.data)!.id
