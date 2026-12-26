@@ -754,6 +754,12 @@ export interface KiotVietSync {
 export interface KiotVietSalesParams {
   from: string
   to: string
+  // HH:mm, shop time: the start on `from` and the end (excluded) on `to`.
+  fromTime?: string
+  toTime?: string
+  categoryId?: number
+  // Only codes that are not in our catalog; never together with categoryId.
+  uncategorized?: boolean
   q?: string
 }
 

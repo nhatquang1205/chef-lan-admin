@@ -49,6 +49,10 @@ export function isValidDay(value: string | null): value is string {
   return !Number.isNaN(time) && new Date(time).toISOString().startsWith(value)
 }
 
+export function isValidTime(value: string | null): value is string {
+  return !!value && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+}
+
 // The API takes at most 366 days.
 export function isValidRange({ from, to }: DateRange): boolean {
   return from <= to && to <= addDays(from, 365)

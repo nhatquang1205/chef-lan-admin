@@ -93,7 +93,7 @@ Enums are strings. Money is integer VND.
 - Stock quantities are JSON numbers with up to 3 decimals (stock plan 11); show them with `formatQuantity`
 - `GET batches?status=&mine=&page=&pageSize=` · `POST` / `PUT batches/{id}` `{ productId, quantity, note? }` · `DELETE` · `POST batches/{id}/approve` `{ quantity? }`
 - `GET sessions/current` → `{ session }` · `POST sessions` `{ shiftId, counts }` · `PUT sessions/{id}/close` `{ lines, waste }` · `GET sessions?from=&to=` · `GET sessions/{id}`
-- `GET kiotviet/sales?from=&to=&q=` · `GET kiotviet/sessions/{sessionId}/sales` · `GET kiotviet/status`, each with `sync`; shapes in stock plan 10
+- `GET kiotviet/sales?from=&to=&fromTime=&toTime=&categoryId=&uncategorized=&q=` (stock plan 12) · `GET kiotviet/sessions/{sessionId}/sales` · `GET kiotviet/status`, each with `sync`; shapes in stock plan 10
 - `GET reports/summary?from=&to=` · `reports/differences?from=&to=&type=` · `reports/current-stock`
 - Errors: `stock.*` codes (see `src/lib/api/errors.ts`); a concurrent save is 409 without a `code`.
 
@@ -137,6 +137,7 @@ Implement in order; each plan leaves the app building and usable.
 | 29 | [KiotViet product import](plans/29-kiotviet-product-import.md) — needs backend stock plan 9 | done |
 | 30 | [KiotViet sales screen and the KiotViet number on the close form](plans/30-kiotviet-sales.md) — needs backend stock plan 10 | done |
 | 31 | [Fractional stock quantities, shown as 1,000,000.5](plans/31-fractional-quantities.md) — needs backend stock plan 11 | done |
+| 32 | [KiotViet sales: time span and category filters](plans/32-kiotviet-time-category-filters.md) — needs backend stock plan 12 | done |
 
 Plans 12–14 depend on backend work in `../chef-lan/docs/customer-invitations/` (B1 email, B2 customers API, B3
 invitations). 10 and 11 need no backend change and can be done first.
