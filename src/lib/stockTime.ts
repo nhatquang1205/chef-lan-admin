@@ -34,6 +34,13 @@ export const DATE_PRESETS: { label: string; range: () => DateRange }[] = [
   { label: 'Tháng này', range: () => ({ from: `${shopToday().slice(0, 8)}01`, to: shopToday() }) },
 ]
 
+export const KIOTVIET_DATE_PRESETS: typeof DATE_PRESETS = [
+  DATE_PRESETS[0],
+  { label: 'Hôm qua', range: () => ({ from: addDays(shopToday(), -1), to: addDays(shopToday(), -1) }) },
+  DATE_PRESETS[1],
+  DATE_PRESETS[3],
+]
+
 export const defaultRange = () => DATE_PRESETS[1].range()
 
 export function isValidDay(value: string | null): value is string {

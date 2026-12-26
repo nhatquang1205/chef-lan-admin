@@ -2,11 +2,17 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DATE_PRESETS, isValidDay, type DateRange } from '@/lib/stockTime'
 
-export default function DateRangeControl({ value, onChange }: { value: DateRange; onChange: (range: DateRange) => void }) {
+interface Props {
+  value: DateRange
+  onChange: (range: DateRange) => void
+  presets?: typeof DATE_PRESETS
+}
+
+export default function DateRangeControl({ value, onChange, presets = DATE_PRESETS }: Props) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
       <div className="flex flex-wrap gap-2">
-        {DATE_PRESETS.map((preset) => {
+        {presets.map((preset) => {
           const range = preset.range()
           const active = range.from === value.from && range.to === value.to
           return (

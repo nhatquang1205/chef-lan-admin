@@ -49,3 +49,33 @@ number next to the "Đã bán" the seller types, so a difference stands out.
 - Headless Chrome at 375 px and 1280 px for the screen and the close form.
 
 ## Implementation notes
+
+Done 2026-12-25.
+
+**Files.** `src/lib/api/{stock,types}.ts`; `src/components/navItems.ts` (icon `ShoppingBag`; `Receipt` is taken by
+"Đơn hàng"); `src/App.tsx`; `src/features/stock/kiotviet/{KiotVietSalesPage,SyncStatus}.tsx`;
+`src/features/stock/shift/{CloseForm.tsx,useKiotVietSessionSales.ts}`; `src/features/stock/reports/DateRangeControl.tsx`
+(optional `presets` prop) and `src/lib/stockTime.ts` (`KIOTVIET_DATE_PRESETS`); `docs/spec.md`.
+
+**Choices the plan left open.**
+
+- Range and search are in the URL (`from`, `to`, `q`), as on the other list screens. Without dates it stays "today".
+- While the sync is failing, a product with a KiotViet entry still shows the number and the difference; one without an
+  entry shows nothing (0 cannot be trusted).
+- Enabled but never yet successful (and not failing): "Đang chờ lần đồng bộ đầu tiên".
+- `getKiotVietStatus()` exists as listed, but no screen calls it: both responses already carry `sync`.
+
+**Follows the plan, worth a decision.** A product that did not come from KiotViet (no `kiotVietCode`) shows
+"KiotViet: 0", so any "Đã bán" above 0 on it is highlighted.
+
+**Verified.** `pnpm lint`, `pnpm build`. Through the BFF on a throwaway local database (dropped afterwards), stock API
+against a local KiotViet stub, headless Chrome at 375 and 1280 px with no horizontal overflow or console errors: menu
+item; screen rows, total, search with and without accents and by code, presets, invalid range; states disabled, ok and
+failing; close form "KiotViet: N", "Lệch +3" / "Lệch −1", the close draft holds no KiotViet number, correct mode; the
+open close form turned to the failing state by its own refetch.
+
+**Not verified.** Real KiotViet, a non-Admin account (menu/route permission is the same mechanism as "Báo cáo kho"),
+a real phone, the deploy.
+
+**Review change (main session):** a product without a KiotViet code shows no "KiotViet: N" (it cannot be sold through
+KiotViet, so 0 would flag every typed sale as a difference). `useKiotVietSessionSales(sessionId, linked)`.

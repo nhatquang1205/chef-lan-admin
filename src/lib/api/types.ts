@@ -743,3 +743,35 @@ export interface CurrentStockResponse {
   shiftName?: string | null
   items: { productId: number; productCode: string; productName: string; unit: string; quantity: number }[]
 }
+
+export interface KiotVietSync {
+  enabled: boolean
+  lastSuccessAt: string | null
+  lastFailureAt: string | null
+  failing: boolean
+}
+
+export interface KiotVietSalesParams {
+  from: string
+  to: string
+  q?: string
+}
+
+export interface KiotVietSalesItem {
+  kiotVietCode: string
+  name: string
+  quantity: number
+  productId: number | null
+  categoryName: string | null
+}
+
+export interface KiotVietSalesResponse {
+  items: KiotVietSalesItem[]
+  totalQuantity: number
+  sync: KiotVietSync
+}
+
+export interface KiotVietSessionSalesResponse {
+  items: { kiotVietCode: string; name: string; quantity: number; productId: number | null }[]
+  sync: KiotVietSync
+}

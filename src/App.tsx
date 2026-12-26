@@ -21,6 +21,7 @@ import StaffPage from '@/features/staff/StaffPage'
 import BatchesPage from '@/features/stock/batches/BatchesPage'
 import CatalogPage from '@/features/stock/catalog/CatalogPage'
 import ProductImportPage from '@/features/stock/catalog/ProductImportPage'
+import KiotVietSalesPage from '@/features/stock/kiotviet/KiotVietSalesPage'
 import ReportsPage from '@/features/stock/reports/ReportsPage'
 import SessionDetailPage from '@/features/stock/reports/SessionDetailPage'
 import ShiftPage from '@/features/stock/shift/ShiftPage'
@@ -59,6 +60,7 @@ export default function App() {
           <Route element={<RequirePermission code="stock.reports.read" />}>
             <Route path="/stock/reports" element={<ReportsPage />} />
             <Route path="/stock/reports/sessions/:id" element={<SessionDetailPage />} />
+            <Route path="/stock/kiotviet-sales" element={<KiotVietSalesPage />} />
           </Route>
           <Route element={<RequirePermission code="stock.catalog.manage" />}>
             <Route path="/stock/catalog" element={<CatalogPage />} />

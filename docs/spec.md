@@ -92,6 +92,7 @@ Enums are strings. Money is integer VND.
 - `GET` / `POST product-categories`, `PUT` / `DELETE product-categories/{id}` `{ name, sortOrder }` · the same for `shifts` `{ name, startTime, endTime }` ("HH:mm")
 - `GET batches?status=&mine=&page=&pageSize=` · `POST` / `PUT batches/{id}` `{ productId, quantity, note? }` · `DELETE` · `POST batches/{id}/approve` `{ quantity? }`
 - `GET sessions/current` → `{ session }` · `POST sessions` `{ shiftId, counts }` · `PUT sessions/{id}/close` `{ lines, waste }` · `GET sessions?from=&to=` · `GET sessions/{id}`
+- `GET kiotviet/sales?from=&to=&q=` · `GET kiotviet/sessions/{sessionId}/sales` · `GET kiotviet/status`, each with `sync`; shapes in stock plan 10
 - `GET reports/summary?from=&to=` · `reports/differences?from=&to=&type=` · `reports/current-stock`
 - Errors: `stock.*` codes (see `src/lib/api/errors.ts`); a concurrent save is 409 without a `code`.
 
@@ -133,7 +134,7 @@ Implement in order; each plan leaves the app building and usable.
 | 27 | [Close form draft: keep typed values when leaving](plans/27-close-form-draft.md) | done |
 | 28 | [Stock product images: catalog, picker, count forms](plans/28-product-image.md) — needs backend stock plan 8 | done |
 | 29 | [KiotViet product import](plans/29-kiotviet-product-import.md) — needs backend stock plan 9 | done |
-| 30 | [KiotViet sales screen and the KiotViet number on the close form](plans/30-kiotviet-sales.md) — needs backend stock plan 10 | planned |
+| 30 | [KiotViet sales screen and the KiotViet number on the close form](plans/30-kiotviet-sales.md) — needs backend stock plan 10 | done |
 
 Plans 12–14 depend on backend work in `../chef-lan/docs/customer-invitations/` (B1 email, B2 customers API, B3
 invitations). 10 and 11 need no backend change and can be done first.

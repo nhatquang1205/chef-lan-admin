@@ -8,6 +8,10 @@ import type {
   CurrentStockResponse,
   DifferenceResponse,
   DifferenceType,
+  KiotVietSalesParams,
+  KiotVietSalesResponse,
+  KiotVietSessionSalesResponse,
+  KiotVietSync,
   PagedResult,
   ProductCategoryRequest,
   ProductCategoryResponse,
@@ -98,3 +102,9 @@ export const getSummaryReport = (params: { from: string; to: string }) =>
 export const getDifferencesReport = (params: { from: string; to: string; type?: DifferenceType }) =>
   read<DifferenceResponse[]>('/reports/differences', params)
 export const getCurrentStock = () => read<CurrentStockResponse>('/reports/current-stock')
+
+export const getKiotVietSales = (params: KiotVietSalesParams) =>
+  read<KiotVietSalesResponse>('/kiotviet/sales', params)
+export const getKiotVietSessionSales = (sessionId: number) =>
+  read<KiotVietSessionSalesResponse>(`/kiotviet/sessions/${sessionId}/sales`)
+export const getKiotVietStatus = () => read<{ sync: KiotVietSync }>('/kiotviet/status')

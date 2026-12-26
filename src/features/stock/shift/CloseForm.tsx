@@ -21,12 +21,15 @@ import { closeSession, invalidateStock } from '@/lib/api/stock'
 import type { CloseSessionRequest, ProductResponse, SessionResponse, WasteReason } from '@/lib/api/types'
 import { WASTE_REASON_LABEL } from '@/lib/format'
 import { useUnsavedChangesPrompt } from '@/lib/useUnsavedChangesPrompt'
+import { cn } from '@/lib/utils'
 import Difference from '../Difference'
+import SyncStatus from '../kiotviet/SyncStatus'
 import * as closeDraft from './closeDraft'
 import type { CloseValues as FormValues, DraftMode } from './closeDraft'
 import ProductRows, { RowProduct, SearchBox } from './ProductRows'
 import { buildRows, matches, productIdOfKey, rowKey, type StockRow } from './rows'
 import { useCloseDraft } from './useCloseDraft'
+import { useKiotVietSessionSales } from './useKiotVietSessionSales'
 import { usePendingBatches } from './usePendingBatches'
 import { useTrackedProducts } from './useTrackedProducts'
 
@@ -78,7 +81,14 @@ function toValues(session: SessionResponse): FormValues {
 
 const isRequired = (row: StockRow) => !!row.line && (row.line.opening > 0 || row.line.produced > 0)
 
-function CloseRow({ control, row }: { control: Control<FormValues>; row: StockRow }) {
+interface RowProps {
+  control: Control<FormValues>
+  row: StockRow
+  // Undefined when there is no KiotViet number to show.
+  kiotViet?: number
+}
+
+function CloseRow({ control, row, kiotViet }: RowProps) {
   const key = rowKey(row.productId)
   const sold = useWatch({ control, name: `rows.${key}.sold` })
   const counted = useWatch({ control, name: `rows.${key}.counted` })
@@ -92,6 +102,7 @@ function CloseRow({ control, row }: { control: Control<FormValues>; row: StockRo
   const active = (sold ?? 0) > 0 || wasted > 0 || (counted ?? null) !== null
   // As the backend does: an uncounted product that needs no count is 0.
   const final = counted ?? (!required && active ? 0 : null)
+  const soldGap = kiotViet === undefined || (sold ?? null) === null ? 0 : sold! - kiotViet
 
   return (
     <li
@@ -117,9 +128,24 @@ function CloseRow({ control, row }: { control: Control<FormValues>; row: StockRo
           control={control}
           name={`rows.${key}.sold`}
           render={({ field }) => (
-            <div className="flex flex-col gap-1">
+            <div
+              className={cn(
+                'flex flex-col gap-1 self-start',
+                soldGap !== 0 && 'rounded-md bg-amber-50 outline outline-offset-2 outline-amber-500',
+              )}
+            >
               <FieldLabel htmlFor={`${key}-sold`}>Đã bán</FieldLabel>
               <QuantityInput id={`${key}-sold`} placeholder="0" value={field.value} onChange={field.onChange} />
+              {kiotViet !== undefined && (
+                <p className="text-xs text-muted-foreground">
+                  KiotViet: <span className="tabular-nums">{kiotViet}</span>
+                  {soldGap !== 0 && (
+                    <span className="block font-medium text-amber-700 tabular-nums">
+                      Lệch {soldGap > 0 ? `+${soldGap}` : `−${-soldGap}`}
+                    </span>
+                  )}
+                </p>
+              )}
             </div>
           )}
         />
@@ -180,6 +206,8 @@ const knownProducts = (session: SessionResponse, products: ProductResponse[]) =>
 
 function CloseFields({ session, products, onDone }: Props & { products: ProductResponse[] }) {
   const batches = usePendingBatches()
+  const linked = useMemo(() => new Set(products.filter((p) => p.kiotVietCode).map((p) => p.id)), [products])
+  const kiotViet = useKiotVietSessionSales(session.id, linked)
   // Fixed at mount: saving a close turns the session to Closed while the form is still open.
   const [mode] = useState<DraftMode>(() => (session.status === 'Closed' ? `correct@${session.closedAt}` : 'close'))
   const [{ initial, draft }] = useState(() => {
@@ -314,7 +342,11 @@ function CloseFields({ session, products, onDone }: Props & { products: ProductR
       </Label>
       {showAll && <SearchBox value={search} onChange={setSearch} />}
 
-      <ProductRows rows={rows}>{(row) => <CloseRow control={control} row={row} />}</ProductRows>
+      {kiotViet.sync && <SyncStatus sync={kiotViet.sync} short />}
+
+      <ProductRows rows={rows}>
+        {(row) => <CloseRow control={control} row={row} kiotViet={kiotViet.soldOf(row.productId)} />}
+      </ProductRows>
 
       <section className="flex flex-col gap-3">
         <h3 className="font-semibold">Hàng huỷ</h3>
