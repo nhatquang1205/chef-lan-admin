@@ -547,6 +547,8 @@ export interface ProductImportRow {
   name: string | null
   group: string | null
   salePriceVnd: number | null
+  // Current tracking of the matched product; null for a new or error row.
+  trackStock: boolean | null
   action: ProductImportAction
   productId: number | null
   code: string | null

@@ -120,7 +120,10 @@ export default function ProductImportPage() {
   }
 
   const error = fileError ?? (preview.isError ? messageFor(preview.error) : null)
-  const total = data ? data.counts.create + data.counts.update : 0
+  const tracking = data ? trackingChanges(data.rows, tracked) : null
+  // A row that only changes tracking is still "Unchanged" in the preview, but applying writes it.
+  const updates = data && tracking ? data.counts.update + tracking.trackingOnly : 0
+  const total = data ? data.counts.create + updates : 0
 
   const picker = (label: string, variant: 'default' | 'outline') => (
     <Button variant={variant} asChild>
@@ -193,7 +196,9 @@ export default function ProductImportPage() {
 
         {data && (
           <>
-            {data.groups.length > 0 && <Groups groups={data.groups} tracked={tracked} onChange={setTracked} />}
+            {data.groups.length > 0 && tracking && (
+              <Groups groups={data.groups} tracked={tracked} tracking={tracking} onChange={setTracked} />
+            )}
             <Rows rows={data.rows} filter={filter} onFilter={setFilter} search={search} onSearch={setSearch} />
             {data.notInFile.length > 0 && <NotInFile products={data.notInFile} />}
           </>
@@ -206,7 +211,7 @@ export default function ProductImportPage() {
         title="Nhập sản phẩm?"
         description={
           data &&
-          `Sẽ tạo ${data.counts.create} sản phẩm mới và cập nhật ${data.counts.update} sản phẩm đã có.` +
+          `Sẽ tạo ${data.counts.create} sản phẩm mới và cập nhật ${updates} sản phẩm đã có.` +
             (data.counts.error > 0 ? ` ${data.counts.error} dòng lỗi sẽ bị bỏ qua.` : '')
         }
         confirmLabel="Nhập"
@@ -216,13 +221,30 @@ export default function ProductImportPage() {
   )
 }
 
+// How many existing products would have tracking turned on or off with these ticks.
+function trackingChanges(rows: ProductImportRow[], tracked: Set<string>) {
+  // The API matches group names without case.
+  const ticked = new Set([...tracked].map((name) => name.toLowerCase()))
+  const result = { on: 0, off: 0, trackingOnly: 0 }
+  for (const row of rows) {
+    if (row.trackStock === null || row.group === null) continue
+    const next = ticked.has(row.group.toLowerCase())
+    if (next === row.trackStock) continue
+    if (next) result.on++
+    else result.off++
+    if (row.action === 'Unchanged') result.trackingOnly++
+  }
+  return result
+}
+
 interface GroupsProps {
   groups: ProductImportPreview['groups']
   tracked: Set<string>
+  tracking: ReturnType<typeof trackingChanges>
   onChange: (tracked: Set<string>) => void
 }
 
-function Groups({ groups, tracked, onChange }: GroupsProps) {
+function Groups({ groups, tracked, tracking, onChange }: GroupsProps) {
   const toggle = (name: string, checked: boolean) => {
     const next = new Set(tracked)
     if (checked) next.add(name)
@@ -237,7 +259,7 @@ function Groups({ groups, tracked, onChange }: GroupsProps) {
           <div>
             <h2 className="font-medium">Quản lý tồn theo nhóm hàng ({groups.length} nhóm)</h2>
             <p className="text-sm text-muted-foreground">
-              Chỉ áp dụng cho sản phẩm mới; sản phẩm đã có giữ nguyên cài đặt.
+              Áp dụng cho mọi sản phẩm trong file, cả mới và đã có: chọn nhóm là bật quản lý tồn, bỏ chọn là tắt.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -249,6 +271,12 @@ function Groups({ groups, tracked, onChange }: GroupsProps) {
             </Button>
           </div>
         </div>
+        {(tracking.on > 0 || tracking.off > 0) && (
+          <div role="status" className="text-sm font-medium">
+            {tracking.on > 0 && <p>{tracking.on} sản phẩm sẽ bật quản lý tồn</p>}
+            {tracking.off > 0 && <p>{tracking.off} sản phẩm sẽ tắt quản lý tồn</p>}
+          </div>
+        )}
         <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {groups.map((group) => (
             <li key={group.name}>

@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { fieldErrors, messageFor } from '@/lib/api/errors'
 import { createShift, deleteShift, updateShift } from '@/lib/api/stock'
 import type { ShiftRequest, ShiftResponse } from '@/lib/api/types'
+import { useAuth } from '@/lib/auth/context'
 
 const schema = z
   .object({
@@ -51,6 +52,8 @@ export default function ShiftDialog({ open, onOpenChange, shift }: Props) {
 
 function ShiftForm({ shift, onDone }: { shift: ShiftResponse | null; onDone: () => void }) {
   const [deleting, setDeleting] = useState(false)
+  const { user } = useAuth()
+  const canDelete = user?.role === 'Admin'
   const {
     register,
     handleSubmit,
@@ -106,7 +109,7 @@ function ShiftForm({ shift, onDone }: { shift: ShiftResponse | null; onDone: () 
       </div>
 
       <DialogFooter>
-        {shift && (
+        {shift && canDelete && (
           <Button type="button" variant="destructive" className="sm:mr-auto" onClick={() => setDeleting(true)}>
             <Trash2 data-icon="inline-start" />
             Xoá
@@ -121,12 +124,12 @@ function ShiftForm({ shift, onDone }: { shift: ShiftResponse | null; onDone: () 
         </Button>
       </DialogFooter>
 
-      {shift && (
+      {shift && canDelete && (
         <ConfirmDialog
           open={deleting}
           onOpenChange={setDeleting}
           title="Xoá ca"
-          description={`Xoá ca ${shift.name}?`}
+          description={`Xoá ca ${shift.name}? Các ca bán hàng đã có vẫn giữ tên ca.`}
           confirmLabel="Xoá"
           destructive
           onConfirm={async () => {
