@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { invalidateStock, takeOver } from '@/lib/api/stock'
 import type { SessionResponse, ShiftResponse, TakeOverRequest } from '@/lib/api/types'
+import { formatQuantity } from '@/lib/format'
 import { shopToday } from '@/lib/stockTime'
 import { cn } from '@/lib/utils'
 import ProductRows, { RowProduct, SearchBox } from './ProductRows'
@@ -111,7 +112,7 @@ export default function TakeOverCard({ session }: { session: SessionResponse }) 
                     <div className="flex shrink-0 items-center gap-2">
                       <p className="text-right text-xs text-muted-foreground">
                         Ca trước
-                        <span className="block text-base font-medium text-foreground tabular-nums">{before}</span>
+                        <span className="block text-base font-medium text-foreground tabular-nums">{formatQuantity(before)}</span>
                       </p>
                       <div className="w-20">
                         <Controller
@@ -120,7 +121,7 @@ export default function TakeOverCard({ session }: { session: SessionResponse }) 
                           render={({ field }) => (
                             <QuantityInput
                               aria-label={`Số đếm ${row.productName}`}
-                              placeholder={String(before)}
+                              placeholder={formatQuantity(before)}
                               value={field.value}
                               onChange={field.onChange}
                             />

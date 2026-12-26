@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { EmptyState, ErrorState, LoadingState } from '@/components/states'
 import { getCurrentStock } from '@/lib/api/stock'
 import type { CurrentStockResponse } from '@/lib/api/types'
+import { formatQuantity } from '@/lib/format'
 import { formatDay } from '@/lib/stockTime'
 import DataList, { type Column } from '../DataList'
 
@@ -9,7 +10,7 @@ const COLUMNS: Column<CurrentStockResponse['items'][number]>[] = [
   { header: 'Sản phẩm', title: true, cell: (i) => i.productName },
   { header: 'Mã', cell: (i) => i.productCode },
   { header: 'Đơn vị', cell: (i) => i.unit },
-  { header: 'Số lượng', numeric: true, cell: (i) => i.quantity },
+  { header: 'Số lượng', numeric: true, cell: (i) => formatQuantity(i.quantity) },
 ]
 
 function basisLine(stock: CurrentStockResponse) {

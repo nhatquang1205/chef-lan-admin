@@ -19,7 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { messageFor, missingCountCodes } from '@/lib/api/errors'
 import { closeSession, invalidateStock } from '@/lib/api/stock'
 import type { CloseSessionRequest, ProductResponse, SessionResponse, WasteReason } from '@/lib/api/types'
-import { WASTE_REASON_LABEL } from '@/lib/format'
+import { formatQuantity, roundQuantity, WASTE_REASON_LABEL } from '@/lib/format'
 import { useUnsavedChangesPrompt } from '@/lib/useUnsavedChangesPrompt'
 import { cn } from '@/lib/utils'
 import Difference from '../Difference'
@@ -56,7 +56,11 @@ const buildSchema = (required: number[]) =>
       }
       values.waste.forEach((entry, i) => {
         if (entry.productId === null) issue(['waste', i, 'productId'], 'Vui lòng chọn sản phẩm.')
-        if (entry.quantity === null || entry.quantity < 1) issue(['waste', i, 'quantity'], 'Số lượng phải từ 1.')
+        if (entry.quantity === null || entry.quantity <= 0) {
+          issue(['waste', i, 'quantity'], 'Số lượng phải lớn hơn 0.')
+        } else if (roundQuantity(entry.quantity) !== entry.quantity) {
+          issue(['waste', i, 'quantity'], 'Tối đa 3 chữ số thập phân.')
+        }
         if (entry.reason === null) issue(['waste', i, 'reason'], 'Vui lòng chọn lý do.')
       })
     })
@@ -93,16 +97,18 @@ function CloseRow({ control, row, kiotViet }: RowProps) {
   const sold = useWatch({ control, name: `rows.${key}.sold` })
   const counted = useWatch({ control, name: `rows.${key}.counted` })
   const waste = useWatch({ control, name: 'waste' })
-  const wasted = waste.reduce((sum, w) => (w.productId === row.productId ? sum + (w.quantity ?? 0) : sum), 0)
+  const wasted = roundQuantity(
+    waste.reduce((sum, w) => (w.productId === row.productId ? sum + (w.quantity ?? 0) : sum), 0),
+  )
 
   const opening = row.line?.opening ?? 0
   const produced = row.line?.produced ?? 0
   const required = isRequired(row)
-  const expected = opening + produced - (sold ?? 0) - wasted
+  const expected = roundQuantity(opening + produced - (sold ?? 0) - wasted)
   const active = (sold ?? 0) > 0 || wasted > 0 || (counted ?? null) !== null
   // As the backend does: an uncounted product that needs no count is 0.
   const final = counted ?? (!required && active ? 0 : null)
-  const soldGap = kiotViet === undefined || (sold ?? null) === null ? 0 : sold! - kiotViet
+  const soldGap = kiotViet === undefined || (sold ?? null) === null ? 0 : roundQuantity(sold! - kiotViet)
 
   return (
     <li
@@ -116,11 +122,11 @@ function CloseRow({ control, row, kiotViet }: RowProps) {
       <dl className="grid grid-cols-2 gap-x-3 md:w-32 md:shrink-0">
         <div>
           <dt className="text-xs text-muted-foreground">Đầu ca</dt>
-          <dd className="tabular-nums">{opening}</dd>
+          <dd className="tabular-nums">{formatQuantity(opening)}</dd>
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">Nhập</dt>
-          <dd className="tabular-nums">{produced}</dd>
+          <dd className="tabular-nums">{formatQuantity(produced)}</dd>
         </div>
       </dl>
       <div className="grid grid-cols-2 gap-3 md:w-56 md:shrink-0">
@@ -138,10 +144,11 @@ function CloseRow({ control, row, kiotViet }: RowProps) {
               <QuantityInput id={`${key}-sold`} placeholder="0" value={field.value} onChange={field.onChange} />
               {kiotViet !== undefined && (
                 <p className="text-xs text-muted-foreground">
-                  KiotViet: <span className="tabular-nums">{kiotViet}</span>
+                  KiotViet: <span className="tabular-nums">{formatQuantity(kiotViet)}</span>
                   {soldGap !== 0 && (
                     <span className="block font-medium text-amber-700 tabular-nums">
-                      Lệch {soldGap > 0 ? `+${soldGap}` : `−${-soldGap}`}
+                      Lệch {soldGap > 0 ? '+' : '−'}
+                      {formatQuantity(Math.abs(soldGap))}
                     </span>
                   )}
                 </p>
@@ -171,7 +178,7 @@ function CloseRow({ control, row, kiotViet }: RowProps) {
       </div>
       <p className="flex gap-3 text-xs md:w-24 md:shrink-0 md:flex-col md:gap-1 md:pt-5">
         <span>
-          Dự kiến <span className="tabular-nums">{expected}</span>
+          Dự kiến <span className="tabular-nums">{formatQuantity(expected)}</span>
         </span>
         <span>
           Lệch <Difference value={final === null ? null : final - expected} />

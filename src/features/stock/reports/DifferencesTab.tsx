@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { getDifferencesReport } from '@/lib/api/stock'
 import type { DifferenceResponse, DifferenceType } from '@/lib/api/types'
-import { DIFFERENCE_TYPE_LABEL } from '@/lib/format'
+import { DIFFERENCE_TYPE_LABEL, formatQuantity } from '@/lib/format'
 import { formatDay, type DateRange } from '@/lib/stockTime'
 import DataList, { type Column } from '../DataList'
 import Difference from '../Difference'
@@ -26,8 +26,8 @@ const COLUMNS: Column<DifferenceResponse>[] = [
   { header: 'Ca', cell: (d) => d.shiftName },
   { header: 'Loại', cell: (d) => <Badge variant="outline">{DIFFERENCE_TYPE_LABEL[d.type]}</Badge> },
   { header: 'Sản phẩm', title: true, cell: (d) => <ProductCell item={d} /> },
-  { header: 'Số ghi nhận', numeric: true, cell: (d) => d.entered },
-  { header: 'Số thực tế', numeric: true, cell: (d) => d.actual },
+  { header: 'Số ghi nhận', numeric: true, cell: (d) => formatQuantity(d.entered) },
+  { header: 'Số thực tế', numeric: true, cell: (d) => formatQuantity(d.actual) },
   { header: 'Lệch', numeric: true, cell: (d) => <Difference value={d.difference} /> },
   { header: 'Người nhập', cell: (d) => d.enteredByName || '—' },
   { header: 'Người duyệt', cell: (d) => d.approvedByName ?? '—' },

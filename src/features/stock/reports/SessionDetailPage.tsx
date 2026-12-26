@@ -5,7 +5,7 @@ import { ErrorState, LoadingState } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
 import { getSession } from '@/lib/api/stock'
 import type { BatchResponse, WasteEntryResponse } from '@/lib/api/types'
-import { SESSION_STATUS_LABEL, WASTE_REASON_LABEL } from '@/lib/format'
+import { formatQuantity, SESSION_STATUS_LABEL, WASTE_REASON_LABEL } from '@/lib/format'
 import { formatDay, formatShopTime } from '@/lib/stockTime'
 import DataList, { type Column } from '../DataList'
 import ProductCell from '../ProductCell'
@@ -13,8 +13,8 @@ import SessionLines from '../SessionLines'
 
 const BATCH_COLUMNS: Column<BatchResponse>[] = [
   { header: 'Sản phẩm', title: true, cell: (b) => <ProductCell item={b} /> },
-  { header: 'Số thợ nhập', numeric: true, cell: (b) => b.quantity },
-  { header: 'Số duyệt', numeric: true, cell: (b) => b.approvedQuantity },
+  { header: 'Số thợ nhập', numeric: true, cell: (b) => formatQuantity(b.quantity) },
+  { header: 'Số duyệt', numeric: true, cell: (b) => (b.approvedQuantity == null ? '—' : formatQuantity(b.approvedQuantity)) },
   { header: 'Thợ bánh', cell: (b) => b.enteredByName },
   { header: 'Người duyệt', cell: (b) => b.approvedByName },
   { header: 'Lúc duyệt', cell: (b) => (b.approvedAt ? formatShopTime(b.approvedAt) : '—') },
@@ -22,7 +22,7 @@ const BATCH_COLUMNS: Column<BatchResponse>[] = [
 
 const WASTE_COLUMNS: Column<WasteEntryResponse>[] = [
   { header: 'Sản phẩm', title: true, cell: (w) => <ProductCell item={w} /> },
-  { header: 'Số lượng', numeric: true, cell: (w) => w.quantity },
+  { header: 'Số lượng', numeric: true, cell: (w) => formatQuantity(w.quantity) },
   { header: 'Lý do', cell: (w) => WASTE_REASON_LABEL[w.reason] },
   { header: 'Ghi chú', cell: (w) => w.note || '—' },
 ]

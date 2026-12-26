@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { messageFor } from '@/lib/api/errors'
 import { approveBatch, invalidateStock } from '@/lib/api/stock'
 import type { BatchResponse } from '@/lib/api/types'
+import { formatQuantity } from '@/lib/format'
 import { formatShopTime } from '@/lib/stockTime'
 import ProductCell from '../ProductCell'
 import { usePendingBatches } from './usePendingBatches'
@@ -33,7 +34,7 @@ function PendingBatch({ batch }: { batch: BatchResponse }) {
     <li className="flex flex-col gap-3 rounded-lg border bg-card p-3 text-sm">
       <div className="flex items-start justify-between gap-3">
         <ProductCell item={batch} />
-        <p className="text-xl font-semibold tabular-nums">{batch.quantity}</p>
+        <p className="text-xl font-semibold tabular-nums">{formatQuantity(batch.quantity)}</p>
       </div>
       <p className="text-xs text-muted-foreground">
         {batch.enteredByName} · {formatShopTime(batch.enteredAt)}

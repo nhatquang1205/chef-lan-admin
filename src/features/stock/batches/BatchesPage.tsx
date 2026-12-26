@@ -15,7 +15,7 @@ import { messageFor } from '@/lib/api/errors'
 import { createBatch, deleteBatch, listBatches } from '@/lib/api/stock'
 import type { BatchResponse } from '@/lib/api/types'
 import { useAuth } from '@/lib/auth/context'
-import { BATCH_STATUS_LABEL } from '@/lib/format'
+import { BATCH_STATUS_LABEL, formatQuantity } from '@/lib/format'
 import { formatShopTime } from '@/lib/stockTime'
 import { cn } from '@/lib/utils'
 import DataList, { type Column } from '../DataList'
@@ -78,7 +78,7 @@ export default function BatchesPage() {
 
   const columns: Column<BatchResponse>[] = [
     { header: 'Sản phẩm', title: true, cell: (b) => <ProductCell item={b} /> },
-    { header: 'Số lượng', numeric: true, cell: (b) => b.quantity },
+    { header: 'Số lượng', numeric: true, cell: (b) => formatQuantity(b.quantity) },
     { header: 'Ghi chú', cell: (b) => <span className="whitespace-pre-line">{b.note || '—'}</span> },
     {
       header: 'Người nhập',
@@ -97,7 +97,7 @@ export default function BatchesPage() {
           {b.status === 'Approved' && (
             <span className="text-xs">
               <span className={cn(b.approvedQuantity !== b.quantity && 'font-semibold text-destructive')}>
-                Duyệt: {b.approvedQuantity}
+                Duyệt: {b.approvedQuantity == null ? '—' : formatQuantity(b.approvedQuantity)}
               </span>{' '}
               <span className="text-muted-foreground">({b.approvedByName})</span>
             </span>
@@ -165,7 +165,7 @@ export default function BatchesPage() {
         open={!!deleting}
         onOpenChange={(open) => !open && setDeleting(null)}
         title="Xoá mẻ bánh"
-        description={deleting && `Xoá mẻ ${deleting.quantity} ${deleting.unit} ${deleting.productName}?`}
+        description={deleting && `Xoá mẻ ${formatQuantity(deleting.quantity)} ${deleting.unit} ${deleting.productName}?`}
         confirmLabel="Xoá"
         destructive
         onConfirm={async () => {

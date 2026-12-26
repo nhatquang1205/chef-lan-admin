@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/states'
 import { Input } from '@/components/ui/input'
 import { getKiotVietSales } from '@/lib/api/stock'
 import type { KiotVietSalesItem } from '@/lib/api/types'
+import { formatQuantity } from '@/lib/format'
 import { isValidDay, isValidRange, KIOTVIET_DATE_PRESETS, type DateRange } from '@/lib/stockTime'
 import DataList, { type Column } from '../DataList'
 import DateRangeControl from '../reports/DateRangeControl'
@@ -78,7 +79,12 @@ export default function KiotVietSalesPage() {
           (i.categoryName ?? 'Không có danh mục')
         ),
     },
-    { header: 'Số lượng', numeric: true, cell: (i) => i.quantity, footer: sales.data?.totalQuantity },
+    {
+      header: 'Số lượng',
+      numeric: true,
+      cell: (i) => formatQuantity(i.quantity),
+      footer: sales.data && formatQuantity(sales.data.totalQuantity),
+    },
   ]
 
   return (

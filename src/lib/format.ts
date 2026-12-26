@@ -18,6 +18,17 @@ export function formatVnd(amount: number): string {
   return `${vndFormat.format(amount)} ₫`
 }
 
+const quantityFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 })
+
+export function formatQuantity(n: number): string {
+  return quantityFormat.format(n)
+}
+
+// Stock quantities have up to 3 decimals: apply to client-side sums, or 0.1 + 0.2 shows its binary tail.
+export function roundQuantity(n: number): number {
+  return Math.round(n * 1000) / 1000 || 0
+}
+
 export function formatDateTime(iso: string): string {
   return new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
 }
